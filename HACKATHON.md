@@ -34,13 +34,13 @@ The product is built and checked against these criteria:
 
 ## Submission deliverables
 
-- [ ] Codebase link
-- [ ] App website link
+- [x] Codebase link: https://github.com/andiPangeranm142/sealed-bureau
+- [x] App website link: https://sealed-bureau.pages.dev
 - [ ] X post
 - [ ] Video pitch, 3 minutes
 - [ ] X thread or article
 
-None of the five deliverables above is submitted yet. Links and the video are added here only after each item exists and has been checked live.
+The codebase and app website links above are live and have been checked. The X post, video pitch, and X thread or article are not submitted yet. Each remaining item is added here only after it exists and has been checked live.
 
 ## Phase checklist
 

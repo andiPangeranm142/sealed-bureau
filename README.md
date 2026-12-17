@@ -4,6 +4,9 @@ Credit checks without seeing the credit.
 
 SealedBureau is a cross lender credit bureau for the BNB Chain Privacy Hackathon, Zama track, Confidential Onchain Finance. It runs on BSC testnet, chain 97, with amounts encrypted under Zama fully homomorphic encryption.
 
+- App website: https://sealed-bureau.pages.dev
+- Codebase: https://github.com/andiPangeranm142/sealed-bureau
+
 ## Problem
 
 A borrower can take loans from several lenders at once. Each lender sees only its own loan, so no single lender can tell whether the borrower is already stretched across the market. That blind spot is where double borrowing and quiet over borrowing grow.
@@ -44,7 +47,7 @@ Facts below are checked facts from the spike, the mock test run, and one full pr
 | Headroom restored after repayment, the same 10,000 request declined before repayment approved after | Proven on testnet | tx `0xa557364e2fbebd4beaf2c5caecb3afb192ca82c89f400ef22696378441d5add8` |
 | Anti probing gate, immediate varied amount check rejected on chain, public gate counters | Proven on testnet and in mock tests | `getCheckGate` counters in `deployments.json`; cooldown, window cap, and bucket granularity in `test/SealedBureau.ts` |
 | Contract tests | 8 passing, 0 failing, mock FHE | `npm test` in the project root |
-| App website | Built, runs locally, not published yet | `cd frontend && npm install && npm run dev` |
+| App website | Live | https://sealed-bureau.pages.dev |
 
 ## Feature status
 
@@ -64,7 +67,8 @@ Status words mean exactly this: working means checked end to end, partial means 
 | Anti probing rate limit, cooldown, and approval buckets | Working | Three checks per lender and borrower each hour, one minute spacing, decisions in whole 1,000 cUSDT buckets, proven in mock tests and by an on chain cooldown rejection |
 | Auditor band and health handles | Working | Auditor decrypted derived band 3 and health true on testnet, amount handles denied in mock tests |
 | Frontend with named encrypted and pending states | Partial | Built and connected to the deployed addresses, build passes, browser wallet flow not yet exercised live |
-| App website, X post, video pitch, X thread or article | Not yet | Submission deliverables, produced after the live flow works |
+| App website | Working | Live at https://sealed-bureau.pages.dev |
+| X post, video pitch, X thread or article | Not yet | Submission deliverables, produced after the live flow works |
 
 ## Limits, stated plainly
 
