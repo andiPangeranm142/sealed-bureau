@@ -15,9 +15,9 @@ A shared credit bureau fixes the blind spot and creates a new problem. If every 
 
 ## Solution
 
-Lenders report borrower exposure as ciphertext. The contract keeps an encrypted aggregate of total debt across all lenders and an encrypted global limit set at six times the borrower's attested monthly cashflow. When a lender requests a credit check, the contract tests the proposed amount against that limit on ciphertext and returns an approved flag and a utilization band from 1 to 4. Only the requesting lender can decrypt that decision and band.
+Lenders report borrower exposure as ciphertext. The contract keeps an encrypted aggregate of total debt across all lenders and an encrypted global limit set at six times the borrower's attested monthly cashflow. When a lender requests a credit check, the contract rounds the proposed amount down to a whole 1,000 cUSDT bucket and tests it against the remaining limit and current band on ciphertext and returns an approved flag and a utilization band from 1 to 4. Only the requesting lender can decrypt that decision and band.
 
-The lender learns enough to decide. The lender does not learn the borrower's total debt, cashflow, global limit, or exposure at any other lender. An auditor receives derived band and health handles only, never amount handles.
+The lender learns enough to decide. The lender does not learn the borrower's total debt, cashflow, global limit, remaining limit, or exposure at any other lender. It can decrypt its own stored exposure, its own approved flag, and its own band snapshot. The borrower can decrypt its own aggregate credit file, meaning global limit, remaining limit, total debt, repaid total, band, and health, but not the per lender split and not the cashflow handle itself. An auditor receives derived band and health handles only, never amount handles. The full grant table, read from the contract ACL calls, is in ARCHITECTURE.md and PRIVACY-EVIDENCE.md.
 
 The four step flow:
 
@@ -66,16 +66,22 @@ Status words mean exactly this: working means checked end to end, partial means 
 | Repayment reducing encrypted debt | Working | Proven on the deployed contract, total debt and remaining limit decrypted before and after |
 | Anti probing rate limit, cooldown, and approval buckets | Working | Three checks per lender and borrower each hour, one minute spacing, decisions in whole 1,000 cUSDT buckets, proven in mock tests and by an on chain cooldown rejection |
 | Auditor band and health handles | Working | Auditor decrypted derived band 3 and health true on testnet, amount handles denied in mock tests |
-| Frontend with named encrypted and pending states | Partial | Built and connected to the deployed addresses, build passes, browser wallet flow not yet exercised live |
+| Frontend with named encrypted and pending states | Working | Live at sealed-bureau.pages.dev with COOP and COEP headers. A browser harness against the live page connected a testnet wallet, read the lender role from chain, sent a faucet transaction, and decrypted an approved decision and band. Network transport in that harness was bridged through Node because the test VM browser cannot egress HTTPS directly, so decryption from a physical phone browser remains a separate manual check |
 | App website | Working | Live at https://sealed-bureau.pages.dev |
 | X post, video pitch, X thread or article | Not yet | Submission deliverables, produced after the live flow works |
+
+## Privacy and cost, measured
+
+A credit check costs about 2.71 million HCU and recorded 845,871 to 879,914 gas on BSC testnet depending on storage state, with approved and declined checks executing the identical FHE operation sequence. The most expensive single operation is scalar `FHE.div` rounding requests down to whole 1,000 cUSDT approval buckets, 715,000 HCU spent deliberately so fine amount variations cannot move a decision. Band boundaries use cross multiplication and need no division.
+
+No event in either contract carries an amount, a band, or a decision outcome. Events carry addresses, timing, and decision ids only. Decryption grants are narrow and per snapshot: the requesting lender decrypts its own approved flag and band snapshot, a rival lender decrypts neither total debt nor another lender exposure, an auditor receives derived band and health handles only, and the cashflow and approved amount handles are granted to no user. What stays public is the shape of activity: relationships, timing, check frequency through the public gate counters, and whether a decision was executed. Full operation counts, the HCU pricing source, the gas record, and the leakage audit are in PRIVACY-EVIDENCE.md.
 
 ## Limits, stated plainly
 
 - Amounts are encrypted. Addresses and timing are public. Which lender reported, which borrower was checked, and when each step happened can be observed on chain. This product protects amounts and decisions. It does not provide anonymity.
 - Encryption does not verify truth. Fully homomorphic encryption protects a cashflow figure while it is used, but it cannot check whether the figure was true when encrypted. That is why cashflow enters through a signed attestation, and why the attestor is accountable for the figure.
 - Lender reporting is trusted at the point of entry. The bureau aggregates what lenders report. A lender that under reports its exposure weakens the shared check. Registration and attributable identity are governance mitigations, not cryptographic proof.
-- Decryption grants are persistent per handle. A grant cannot be taken back for that handle, so grants are narrow: the requesting lender gets its decision and band snapshot, the auditor gets derived band and health handles only, and amount handles are granted to no one through the bureau.
+- Decryption grants are persistent per handle. A grant cannot be taken back for that handle, so grants are narrow: the borrower gets its own aggregate credit file, each lender gets its own stored exposure plus its own decision and band snapshot, and the auditor gets derived band and health handles only. Cashflow and approved amount handles are granted to no user. No lender gets total debt, limit, remaining limit, cashflow, or a rival exposure.
 - Bands can still be probed slowly. The contract now caps checks at three per lender and borrower each hour, spaces them one minute apart, and decides in whole 1,000 cUSDT buckets, so fine amount variations cannot move a decision and a probing run is rejected on chain. A patient lender can still learn coarse headroom over many hours. The gate makes probing slow and attributable, it does not make it impossible.
 - The relayer wait is real. Encryption took 24 to 32 seconds in the spike, and decryption is also asynchronous. The interface names the waiting state instead of pretending the check is instant.
 - The frontend depends on a Sepolia client for key verification, while the contracts run on BSC testnet, chain 97. If that verification path fails, the frontend cannot complete the encrypted flow even when the contracts are healthy.
@@ -88,7 +94,7 @@ Each official criterion, and where the product answers it.
 | Criterion | Where the product answers it |
 | --- | --- |
 | Use case | Cross lender double borrowing is a problem that only a shared check can solve, and only an encrypted shared check is acceptable to the lenders who must feed it data. The brief and personas are in HACKATHON.md, the scope in MVP.md. |
-| Confidentiality design | Amounts stay ciphertext, bands replace exact figures, grants are narrow because they are persistent, the auditor sees derived handles only, and the public edges, addresses and timing, are named. Full account in ARCHITECTURE.md. |
+| Confidentiality design | Amounts stay ciphertext, lenders receive a decision and band instead of exact borrower figures, grants are narrow because they are persistent, the auditor sees derived handles only, and the public edges, addresses and timing, are named. Measured HCU cost, ACL grants, event leakage, and gas side channels are in PRIVACY-EVIDENCE.md. Full design account in ARCHITECTURE.md. |
 | Functionality end to end on BSC testnet | One full product flow ran on chain 97 against the deployed contracts: attest, decrypt limit and band, approved check, disburse, second lender exposure, declined check, anti probing rejection, repayment with decrypted total debt before and after, the same request approved after repayment, auditor derived view. Transaction hashes are in the proof table above and in `deployments.json`. |
 | UX for encrypted state | The interface names encrypting, pending, encrypted, and decrypted states, and shows the relayer wait as a wait with a reason. Copy for hero, buttons, empty states, and errors is set in BRAND.md. |
 | Mainnet readiness | Named gaps rather than promises: a production token integration in place of the mock, attestor governance beyond a single registered attestor, probing monitoring beyond the on chain gate, removal or replacement of the Sepolia key verification dependency, and a security review of the contracts and grant policy before any real funds or real data. |
@@ -120,6 +126,7 @@ zama-credit-bureau/
   MVP.md             One sentence definition, Must, Should, and Will not scope, critical flow, gates
   BRAND.md           Name check, positioning, tagline, voice, example copy
   ARCHITECTURE.md    Diagram, contract design, limit policy, decryption table, threat model
+  PRIVACY-EVIDENCE.md HCU counts, ACL evidence, event leakage audit, gas side channels
   README.md          This file: problem, solution, proof, feature status, limits, judging map
   contracts/         SealedBureau and ConfidentialUSDT mock contracts
   test/              Contract tests

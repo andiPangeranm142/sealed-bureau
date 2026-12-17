@@ -2,7 +2,7 @@
 
 ## Overview
 
-SealedBureau runs on BSC testnet, chain 97, using Zama fully homomorphic encryption. Amounts enter the system as ciphertext, are aggregated and compared as ciphertext, and leave the system only as a decision and a utilization band that the requesting lender can decrypt.
+SealedBureau runs on BSC testnet, chain 97, using Zama fully homomorphic encryption. Amounts enter the system as ciphertext and are aggregated and compared as ciphertext. A requesting lender can decrypt only its own decision and band snapshot. The borrower can decrypt its own credit file: global limit, remaining limit, total debt, repaid total, band, and health. Measured cost and leakage evidence is in PRIVACY-EVIDENCE.md.
 
 Two contracts carry the design:
 
@@ -60,46 +60,52 @@ flowchart TD
 ### SealedBureau
 
 - Registry. Lenders, attestors, and borrowers are registered before they can act. Reporting, attesting, and checking are restricted to the registered role for each action.
-- Cashflow attestation. An attestor signs an attestation over the borrower's encrypted monthly cashflow handle. The attestation carries a nonce, and the contract rejects a nonce it has already accepted, which blocks replay of an old attestation. The contract stores the encrypted cashflow and derives the encrypted global limit from it.
-- Exposure reporting. reportExposure records a lender's current exposure to a borrower as ciphertext. A new report from the same lender replaces that lender's previous figure. The encrypted total debt is maintained as the aggregate across lenders, so replacement keeps the total current without double counting a lender who reports twice.
-- Credit check. requestCredit first passes the anti probing gate for that lender and borrower pair, at most three checks each hour and one minute apart, then takes an encrypted proposed amount, rounds it down to a whole 1,000 cUSDT approval bucket, and produces a decision. The decision carries an approved flag as an encrypted boolean, ebool, and a snapshot of the utilization band at check time. The band and the remaining limit are computed with comparisons and multiplication on ciphertext. Ciphertext is not divided anywhere in the policy.
-- Disbursement. executeDisbursement acts on an approved decision, moves mock confidential USDT to the borrower, and records the new exposure so later checks see the higher utilization. A decision that is not approved does not disburse.
-- Repayment. repay reduces the borrower's encrypted debt. A later check reflects the lower total in its band.
+- Cashflow attestation. An attestor signs an attestation over the borrower's encrypted monthly cashflow handle. The attestation carries a nonce, and the contract rejects a nonce it has already accepted, which blocks replay of an old attestation. The contract caps the encrypted cashflow, stores it with a grant to the contract only, and derives the encrypted global limit from it. Neither borrower nor attestor receives a grant on the cashflow handle itself.
+- Exposure reporting. reportExposure records a lender's current exposure to a borrower as ciphertext. A new report from the same lender replaces that lender's previous figure. The encrypted total debt is maintained as the aggregate across lenders, so replacement keeps the total current without double counting a lender who reports twice. The reporting lender can decrypt its own stored exposure handle. No other lender, the borrower, and no auditor receives that grant.
+- Credit check. requestCredit first passes the anti probing gate for that lender and borrower pair, at most three checks each hour and one minute apart, then takes an encrypted proposed amount and rounds it down to a whole 1,000 cUSDT approval bucket. That rounding is the one division in the contract: scalar `FHE.div` by the plaintext bucket constant, followed by scalar multiplication back up. Approval requires both the bucketed amount to fit the encrypted remaining limit and the current band to be at most 3. The decision carries an approved flag as an encrypted boolean, ebool, an approved amount handle granted to no user, and a snapshot of the utilization band at check time. The requesting lender can decrypt the approved flag and band snapshot only.
+- Disbursement. executeDisbursement can be called once by the decision lender. For an approved decision it moves mock confidential USDT to the borrower, capped by the lender token balance inside the token, and records the actual transferred amount as new exposure and total debt. For a declined decision the approved amount is an encrypted zero, so execution transfers zero, still marks the decision executed, and still emits the same event.
+- Repayment. repay moves mock confidential USDT from borrower to lender and reduces that lender exposure and total debt by the amount actually transferred, bounded by the recorded exposure. reportRepayment covers repayment settled outside a bureau disbursement. The borrower can decrypt its repaid total.
 - Auditor access. The auditor receives derived handles only: the band and a health signal. Amount handles, cashflow, total debt, exposure, and limit, are not granted to the auditor.
 
 ## Limit policy
 
-- Global limit. The encrypted global limit equals six times the borrower's attested monthly cashflow. In symbols, globalLimit = 6 x attested monthly cashflow. Both sides of that equation stay encrypted.
-- Approval rule. A proposed amount is approved when encrypted total debt plus the encrypted proposed amount stays within the encrypted global limit. The comparison runs on ciphertext and yields an encrypted boolean.
+- Global limit. The encrypted global limit is six times the borrower's attested monthly cashflow, with the cashflow capped before multiplication and the product capped at the contract maximum amount. Both sides stay encrypted. The borrower can decrypt its own global limit, so the borrower can infer its own attested cashflow by dividing by six. No lender or auditor receives the limit handle.
+- Approval rule. A proposed amount is first rounded down to a whole 1,000 cUSDT bucket. It is approved only when that bucketed amount fits the encrypted remaining limit and the current utilization band is at most 3. The comparisons run on ciphertext and yield an encrypted boolean.
 - Utilization bands. Utilization is reported as a band from 1 to 4, never as an exact figure:
   - Band 1: total debt is at most one quarter of the global limit.
   - Band 2: total debt is above one quarter and at most one half of the global limit.
   - Band 3: total debt is above one half and at most three quarters of the global limit.
   - Band 4: total debt is above three quarters of the global limit.
-- No ciphertext division. Band boundaries are tested by multiplying the encrypted total debt and comparing against multiples of the encrypted limit. For example, band 1 holds when four times total debt is at most the global limit. The same pattern, with the matching multiple, tests each boundary. Remaining limit is handled the same way, as comparisons against the limit, and is surfaced only in coarse form.
+- Band boundaries without division. Band boundaries are tested by cross multiplication: multiplying the encrypted total debt and comparing against the encrypted limit. For example, band 1 holds when four times total debt is at most the global limit. Division appears elsewhere in the contract only as scalar `FHE.div` by the plaintext approval bucket in requestCredit. Remaining limit is computed as limit minus total debt when debt is below the limit, otherwise encrypted zero, and the borrower can decrypt its own exact remaining limit. Lenders and auditors receive no remaining limit grant.
 - Why bands. A band is enough for a lending decision and coarse enough that repeated checks do not easily reconstruct exact amounts. An exact utilization figure, combined with a lender's own known exposure, would let that lender narrow down the borrower's total debt and cashflow by arithmetic.
 
 ## Who can decrypt what
 
-Access control grants are per handle and persistent. The table states the intended grants. A grant, once given for a handle, cannot be taken back for that handle, which is why grants are kept narrow from the start.
+Access control grants are per handle and persistent. The table states the grants implemented in the contracts. A grant, once given for a handle, cannot be taken back for that handle, which is why grants are kept narrow from the start.
 
 | Handle | Borrower | Attestor | Reporting lender | Requesting lender | Other lenders | Auditor | Public |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Attested monthly cashflow | No | No, after submission | No | No | No | No | No |
-| Global limit | No | No | No | No | No | No | No |
-| One lender's reported exposure | No | No | No, through the bureau | No | No | No | No |
-| Total debt aggregate | No | No | No | No | No | No | No |
-| Proposed amount in a check | No | No | Not applicable | Yes, own input | No | No | No |
-| Approved flag, ebool | No | No | Not applicable | Yes | No | No | No |
-| Band snapshot for a check | No | No | Not applicable | Yes | No | Derived band handle only | No |
-| Health signal | No | No | No | No | No | Yes | No |
-| Mock token balance | Own balance only | No | Own balance only | Own balance only | No | No | No |
+| Attested monthly cashflow | No | No | No | No | No | No | No |
+| Global limit | Yes, own | No | No | No | No | No | No |
+| Remaining limit | Yes, own | No | No | No | No | No | No |
+| Total debt aggregate | Yes, own | No | No | No | No | No | No |
+| Repaid total | Yes, own | No | No | No | No | No | No |
+| Current band and health | Yes, own | No | No | No | No | No, derived handles only | No |
+| One lender's reported exposure | No | No | Yes, own exposure only | Yes, if it is that lender | No | No | No |
+| Proposed amount in a check | No | No | Not applicable | No grant on the stored handle | No | No | No |
+| Approved amount | No | No | Not applicable | No | No | No | No |
+| Approved flag, ebool | No | No | Not applicable | Yes, own decision only | No | No | No |
+| Band snapshot for a check | No | No | Not applicable | Yes, own check only | No | No | No |
+| Auditor band and health handles | No | No | No | No | No | Yes, derived handles only | No |
+| Mock token balance | Own balance only | Own balance only | Own balance only | Own balance only | Own balance only | Own balance only | No |
 
 Notes on the table:
 
-- A lender knows its own exposure and its own proposed amount from its own records, off chain. The bureau does not hand those figures back as decryptable handles, and it never grants one lender access to another lender's figures.
-- The requesting lender decrypts the decision and the band snapshot for its own check. A different lender running its own check gets its own decision and band, computed at that time.
-- The auditor's band and health handles are derived values. They confirm behaviour against policy without opening amount handles.
+- This table is read from the `FHE.allow` calls in contracts/SealedBureau.sol and contracts/ConfidentialUSDT.sol. Contract-only grants and transient grants to the token during disbursement or repayment are not user decryption rights.
+- The borrower sees its own aggregate credit file, but not the split. No per lender exposure handle is granted to the borrower.
+- A lender knows its own exposure and proposed amount from its own records, off chain. The bureau also grants that lender decryption of its own stored exposure handle. It never grants one lender access to another lender's exposure, the total debt, the limit, or the cashflow.
+- The requesting lender decrypts the approved flag and band snapshot for its own check. It receives no grant on the proposed amount handle or approved amount handle. A different lender running its own check gets its own decision and band, computed at that time.
+- The auditor's band and health handles are fresh derived values. They confirm behaviour against policy without opening amount handles.
 
 ## Threat model and honest privacy limits
 
@@ -124,8 +130,8 @@ Notes on the table:
 ### Access control is persistent
 
 - Decryption grants in this system are persistent for a handle. Granting a party access to a handle cannot later be undone for that handle.
-- The design therefore grants narrowly and late. The requesting lender receives the decision and band snapshot for its check, not the aggregate behind them. The auditor receives derived band and health handles only, never amount handles, because an amount grant to an auditor could not be withdrawn.
-- Fresh checks produce fresh derived handles, so access is scoped to a decision at a point in time rather than to the borrower's ongoing figures.
+- The design therefore grants narrowly. The borrower receives its own aggregate credit file. Each lender receives its own stored exposure plus the decision and band snapshot for its own checks, not the aggregate behind them. The auditor receives derived band and health handles only, never amount handles, because an amount grant to an auditor could not be withdrawn. Cashflow and approved amount handles are granted to no user.
+- Fresh recomputes, checks, and auditor refreshes produce fresh handles, so each grant covers a snapshot at a point in time. Older granted snapshots remain decryptable by their recipients.
 
 ### Inference across repeated checks
 
@@ -153,4 +159,4 @@ Notes on the table:
 - A technical spike ran on BSC testnet, chain 97, at contract 0x2e6e6c2ac0c4ca12dcb4d39dcb01be9bd45ac5de.
 - Relayer encryption in that spike took 24 to 32 seconds, and a band computed on ciphertext decrypted to the correct value.
 - The official Zama configuration is live on chain 97.
-- The product contracts and frontend are being built in parallel with this document. Their addresses and transaction hashes belong in README.md after deploy, as checked facts, not as predictions written here.
+- The deployed bureau is 0x63dca947f287075f7c49453d953cfca205600337 and the deployed mock token is 0x73d818fec545720ffaebfc42327baac4519eb31f. Transaction hashes, decrypted proof values, and recorded gas are in deployments.json. HCU counts, ACL evidence, event leakage, and gas side channel analysis are in PRIVACY-EVIDENCE.md.
