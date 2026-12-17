@@ -1,0 +1,127 @@
+# SealedBureau
+
+Credit checks without seeing the credit.
+
+SealedBureau is a cross lender credit bureau for the BNB Chain Privacy Hackathon, Zama track, Confidential Onchain Finance. It runs on BSC testnet, chain 97, with amounts encrypted under Zama fully homomorphic encryption.
+
+## Problem
+
+A borrower can take loans from several lenders at once. Each lender sees only its own loan, so no single lender can tell whether the borrower is already stretched across the market. That blind spot is where double borrowing and quiet over borrowing grow.
+
+A shared credit bureau fixes the blind spot and creates a new problem. If every lender can read a borrower's total debt, cashflow, and exposure at rival lenders, the bureau becomes a surveillance tool and a competitive leak. Lenders will not report into it, and borrowers will not consent to it.
+
+## Solution
+
+Lenders report borrower exposure as ciphertext. The contract keeps an encrypted aggregate of total debt across all lenders and an encrypted global limit set at six times the borrower's attested monthly cashflow. When a lender requests a credit check, the contract tests the proposed amount against that limit on ciphertext and returns an approved flag and a utilization band from 1 to 4. Only the requesting lender can decrypt that decision and band.
+
+The lender learns enough to decide. The lender does not learn the borrower's total debt, cashflow, global limit, or exposure at any other lender. An auditor receives derived band and health handles only, never amount handles.
+
+The four step flow:
+
+1. Attest. A registered attestor signs an attestation over the borrower's encrypted monthly cashflow handle, with a nonce that blocks replay. The contract derives the encrypted global limit.
+2. Report. Each lender reports its exposure as ciphertext. A later report from the same lender replaces its earlier figure in the encrypted aggregate.
+3. Check. A lender requests a check for an encrypted proposed amount and decrypts only the approved flag and the band snapshot.
+4. Disburse and repay. An approved decision executes a disbursement of mock confidential USDT to the borrower and records the new exposure. Repayment reduces the encrypted debt, and a later check shows the lower band.
+
+## Ready now and proof
+
+Facts below are checked facts from the spike, the mock test run, and one full product flow on BSC testnet. The full evidence record is `deployments.json`.
+
+| Item | Status | Proof |
+| --- | --- | --- |
+| Zama path on BSC testnet, chain 97 | Proven in a technical spike | Spike contract 0x2e6e6c2ac0c4ca12dcb4d39dcb01be9bd45ac5de |
+| Relayer encryption | Proven in the spike | Encryption took 24 to 32 seconds |
+| Band computed on ciphertext | Proven in the spike | Band decrypted to the correct value |
+| Official Zama configuration on chain 97 | Live | Configuration verified live on chain 97 during the spike |
+| Frontend key verification | Known dependency | Frontend must use a Sepolia client for key verification |
+| SealedBureau contract on BSC testnet | Live | `0x63dca947f287075f7c49453d953cfca205600337` deploy tx `0x187a7be2858b73bdb555876ccd4cc88c7fed7fb051025b9b0a393f32a2651cd1` |
+| ConfidentialUSDT mock on BSC testnet | Live | `0x73d818fec545720ffaebfc42327baac4519eb31f` deploy tx `0x9463aa0afb1bc01af2fe7e8a3ac06bcacd247e96462ef8553addf7175a9e331c` |
+| Cashflow attestation accepted, borrower limit decrypted as 60,000 USDT, band 1 | Proven on testnet | tx `0x55c1d8a3c9576d2c401f125b64c0962f3ebbd883485c1d2df326bfc9f6b8c674` |
+| Second lender exposure report, total debt across lenders sealed | Proven on testnet | tx `0xc0d05391536ae64791b0aa60630d30375b0e2fab7e958f41be8c30ca6d0c03ce` |
+| Credit check approved for lender one, declined for lender two after total debt reached 55,000 of a 60,000 limit | Proven on testnet | approve tx `0x7e8f1ff8e1567a5715eef70e10fd193944b44632b81024d1126fc1d6504ae79b`, decline tx `0x74988f77896f32cd864d9157bf21feba56d2e61b59787a73a258dbdefef80061` |
+| Disbursement of 20,000 cUSDT mock, borrower balance decrypted as 20,000 | Proven on testnet | tx `0x83d13f7c96423c8cb5cb0aa6e8946dbffabb90895b56611775ff1864ef937ae7` |
+| Repayment of 20,000 cUSDT mock on the deployed contract, total debt decrypted 55,000 before and 35,000 after, remaining limit 5,000 before and 25,000 after, band 3 both times | Proven on testnet | tx `0xc3203c6a2f920567859035947bbcad2d3019f6edd0d7da2beac3b200171d1e1e`; the earlier deployment also proved a 15,000 repayment, tx `0x5198567292d6205efa6d6c5470850dbae3b96dc3737e15257b8b38cde8f10076` |
+| Headroom restored after repayment, the same 10,000 request declined before repayment approved after | Proven on testnet | tx `0xa557364e2fbebd4beaf2c5caecb3afb192ca82c89f400ef22696378441d5add8` |
+| Anti probing gate, immediate varied amount check rejected on chain, public gate counters | Proven on testnet and in mock tests | `getCheckGate` counters in `deployments.json`; cooldown, window cap, and bucket granularity in `test/SealedBureau.ts` |
+| Contract tests | 8 passing, 0 failing, mock FHE | `npm test` in the project root |
+| App website | Built, runs locally, not published yet | `cd frontend && npm install && npm run dev` |
+
+## Feature status
+
+Status words mean exactly this: working means checked end to end, partial means built or proven in part with a named gap, not yet means not built or not checked.
+
+| Feature | Status | Note |
+| --- | --- | --- |
+| Encrypted input through the relayer on chain 97 | Working | Proven in the spike, 24 to 32 seconds |
+| Band computation on ciphertext with correct decryption | Working | Proven in the spike |
+| Lender, attestor, and borrower registry | Working | Registered on the deployed contract during the proven flow |
+| Signed cashflow attestation with nonce anti replay | Working | Accepted on testnet, fake signature and replay rejected in mock tests |
+| Encrypted exposure reporting with per lender replacement | Working | Second lender report accepted on testnet, replacement proven in mock tests |
+| Encrypted total debt aggregate across lenders | Working | Aggregate drove the declined check on testnet without revealing either exposure |
+| Credit check decision and band for the requesting lender | Working | Approved true band 1, then declined false band 3, both decrypted by the requesting lender only |
+| Disbursement of mock confidential USDT | Working | 20,000 cUSDT mock moved, borrower balance decrypted as 20,000 |
+| Repayment reducing encrypted debt | Working | Proven on the deployed contract, total debt and remaining limit decrypted before and after |
+| Anti probing rate limit, cooldown, and approval buckets | Working | Three checks per lender and borrower each hour, one minute spacing, decisions in whole 1,000 cUSDT buckets, proven in mock tests and by an on chain cooldown rejection |
+| Auditor band and health handles | Working | Auditor decrypted derived band 3 and health true on testnet, amount handles denied in mock tests |
+| Frontend with named encrypted and pending states | Partial | Built and connected to the deployed addresses, build passes, browser wallet flow not yet exercised live |
+| App website, X post, video pitch, X thread or article | Not yet | Submission deliverables, produced after the live flow works |
+
+## Limits, stated plainly
+
+- Amounts are encrypted. Addresses and timing are public. Which lender reported, which borrower was checked, and when each step happened can be observed on chain. This product protects amounts and decisions. It does not provide anonymity.
+- Encryption does not verify truth. Fully homomorphic encryption protects a cashflow figure while it is used, but it cannot check whether the figure was true when encrypted. That is why cashflow enters through a signed attestation, and why the attestor is accountable for the figure.
+- Lender reporting is trusted at the point of entry. The bureau aggregates what lenders report. A lender that under reports its exposure weakens the shared check. Registration and attributable identity are governance mitigations, not cryptographic proof.
+- Decryption grants are persistent per handle. A grant cannot be taken back for that handle, so grants are narrow: the requesting lender gets its decision and band snapshot, the auditor gets derived band and health handles only, and amount handles are granted to no one through the bureau.
+- Bands can still be probed slowly. The contract now caps checks at three per lender and borrower each hour, spaces them one minute apart, and decides in whole 1,000 cUSDT buckets, so fine amount variations cannot move a decision and a probing run is rejected on chain. A patient lender can still learn coarse headroom over many hours. The gate makes probing slow and attributable, it does not make it impossible.
+- The relayer wait is real. Encryption took 24 to 32 seconds in the spike, and decryption is also asynchronous. The interface names the waiting state instead of pretending the check is instant.
+- The frontend depends on a Sepolia client for key verification, while the contracts run on BSC testnet, chain 97. If that verification path fails, the frontend cannot complete the encrypted flow even when the contracts are healthy.
+- The token is a mock. ConfidentialUSDT is a testnet mock in the style of ERC-7984, with encrypted euint64 balances and operator approval. No real funds move, and no real borrower data is used anywhere in the demo.
+
+## Judging highlights
+
+Each official criterion, and where the product answers it.
+
+| Criterion | Where the product answers it |
+| --- | --- |
+| Use case | Cross lender double borrowing is a problem that only a shared check can solve, and only an encrypted shared check is acceptable to the lenders who must feed it data. The brief and personas are in HACKATHON.md, the scope in MVP.md. |
+| Confidentiality design | Amounts stay ciphertext, bands replace exact figures, grants are narrow because they are persistent, the auditor sees derived handles only, and the public edges, addresses and timing, are named. Full account in ARCHITECTURE.md. |
+| Functionality end to end on BSC testnet | One full product flow ran on chain 97 against the deployed contracts: attest, decrypt limit and band, approved check, disburse, second lender exposure, declined check, anti probing rejection, repayment with decrypted total debt before and after, the same request approved after repayment, auditor derived view. Transaction hashes are in the proof table above and in `deployments.json`. |
+| UX for encrypted state | The interface names encrypting, pending, encrypted, and decrypted states, and shows the relayer wait as a wait with a reason. Copy for hero, buttons, empty states, and errors is set in BRAND.md. |
+| Mainnet readiness | Named gaps rather than promises: a production token integration in place of the mock, attestor governance beyond a single registered attestor, probing monitoring beyond the on chain gate, removal or replacement of the Sepolia key verification dependency, and a security review of the contracts and grant policy before any real funds or real data. |
+
+## Run locally
+
+Contracts:
+
+```bash
+npm install
+npm test
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Contract tests and the frontend run against the local setup described in their own folders. The live demo path targets BSC testnet, chain 97, and the frontend requires a Sepolia client for key verification, as noted in the limits above.
+
+## Folder structure
+
+```text
+zama-credit-bureau/
+  HACKATHON.md       Contest tracker, criteria, deliverables, phase checklist, brief, personas
+  MVP.md             One sentence definition, Must, Should, and Will not scope, critical flow, gates
+  BRAND.md           Name check, positioning, tagline, voice, example copy
+  ARCHITECTURE.md    Diagram, contract design, limit policy, decryption table, threat model
+  README.md          This file: problem, solution, proof, feature status, limits, judging map
+  contracts/         SealedBureau and ConfidentialUSDT mock contracts
+  test/              Contract tests
+  frontend/          Web app for attesting, reporting, checking, disbursing, and repaying
+```
+
+## Demo data
+
+All demo data is synthetic and labelled as synthetic where it appears. Demo borrowers, lenders, attestors, cashflow figures, exposures, and amounts are invented for testnet demonstration. The token is a mock confidential USDT. No real person, real business, real cashflow, or real debt is represented, and no real funds move at any point in the demo.

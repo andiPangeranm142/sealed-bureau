@@ -1,0 +1,328 @@
+{
+  "steps": [
+    {
+      "label": "registerLender owner",
+      "tx": "0x7f959a7e0a0a6806f78ee7c0c9d78ccf4886876acd53499831270a1c127608d2",
+      "status": "success",
+      "gasUsed": "45431",
+      "block": "148818962"
+    },
+    {
+      "label": "registerLender lender2",
+      "tx": "0x820861d9729ff0ed5242af42ed3d95bcd6e11e2e99f8be67c5c24dcbab92d122",
+      "status": "success",
+      "gasUsed": "45431",
+      "block": "148818973"
+    },
+    {
+      "label": "registerAttestor owner",
+      "tx": "0x13e2c59f31b9314aa3eab05b58373a69ad3abc7f760f78f99280c627ab32bfb7",
+      "status": "success",
+      "gasUsed": "45454",
+      "block": "148818983"
+    },
+    {
+      "label": "registerBorrower",
+      "tx": "0xfeb42cc4dbac370827a4e50446ef4ecdd2d8e1cbafff6a8db13854f6e30667fe",
+      "status": "success",
+      "gasUsed": "705901",
+      "block": "148818994"
+    },
+    {
+      "label": "faucet lender1 100000 cUSDT",
+      "tx": "0x1d9d8d67c28188f8d9b830be99974c6cb0b3aa650da770cc782de2495c60d036",
+      "status": "success",
+      "gasUsed": "260475",
+      "block": "148819004"
+    },
+    {
+      "label": "lender1 setOperator bureau",
+      "tx": "0xe6019c91bc0d7283356e58c7b88bc0f072fd8ffee2797684512d5c54df3eec42",
+      "status": "success",
+      "gasUsed": "46613",
+      "block": "148819015"
+    },
+    {
+      "label": "borrower setOperator bureau",
+      "tx": "0xf163e96fd1830d594cec2bf3ccba739672bec00e2efde334b7c10cfdbb1dbefc",
+      "status": "success",
+      "gasUsed": "46613",
+      "block": "148819025"
+    },
+    {
+      "label": "submitCashflowAttestation 10000",
+      "tx": "0x55c1d8a3c9576d2c401f125b64c0962f3ebbd883485c1d2df326bfc9f6b8c674",
+      "status": "success",
+      "gasUsed": "914390",
+      "block": "148819090"
+    },
+    {
+      "label": "requestCredit 20000 lender1",
+      "tx": "0x7e8f1ff8e1567a5715eef70e10fd193944b44632b81024d1126fc1d6504ae79b",
+      "status": "success",
+      "gasUsed": "879914",
+      "block": "148819149"
+    },
+    {
+      "label": "executeDisbursement 0",
+      "tx": "0x83d13f7c96423c8cb5cb0aa6e8946dbffabb90895b56611775ff1864ef937ae7",
+      "status": "success",
+      "gasUsed": "1258139",
+      "block": "148819176"
+    },
+    {
+      "label": "reportExposure 35000 lender2",
+      "tx": "0xc0d05391536ae64791b0aa60630d30375b0e2fab7e958f41be8c30ca6d0c03ce",
+      "status": "success",
+      "gasUsed": "1260640",
+      "block": "148819233"
+    },
+    {
+      "label": "requestCredit 10000 lender2",
+      "tx": "0x74988f77896f32cd864d9157bf21feba56d2e61b59787a73a258dbdefef80061",
+      "status": "success",
+      "gasUsed": "862814",
+      "block": "148819276"
+    },
+    {
+      "label": "repay 20000 borrower to lender1",
+      "tx": "0xc3203c6a2f920567859035947bbcad2d3019f6edd0d7da2beac3b200171d1e1e",
+      "status": "success",
+      "gasUsed": "1412724",
+      "block": "148819392"
+    },
+    {
+      "label": "requestCredit 10000 lender2 after repay",
+      "tx": "0xa557364e2fbebd4beaf2c5caecb3afb192ca82c89f400ef22696378441d5add8",
+      "status": "success",
+      "gasUsed": "845871",
+      "block": "148819466"
+    },
+    {
+      "label": "grantAuditor",
+      "tx": "0xf9949f550c6ea258f577ff89cbd4edee765cbfd7d807a8a9edf4185d8b3e2152",
+      "status": "success",
+      "gasUsed": "93014",
+      "block": "148819492"
+    },
+    {
+      "label": "refreshAuditorView",
+      "tx": "0x0f6a902de33aba6c65ecf40905cff40fecdfbe4e1bf5f8d34f84f9dd0cdf5dad",
+      "status": "success",
+      "gasUsed": "443564",
+      "block": "148819502"
+    }
+  ],
+  "token": {
+    "address": "0x73d818fec545720ffaebfc42327baac4519eb31f",
+    "tx": "0x9463aa0afb1bc01af2fe7e8a3ac06bcacd247e96462ef8553addf7175a9e331c",
+    "gasUsed": "1668349"
+  },
+  "bureau": {
+    "address": "0x63dca947f287075f7c49453d953cfca205600337",
+    "tx": "0x187a7be2858b73bdb555876ccd4cc88c7fed7fb051025b9b0a393f32a2651cd1",
+    "gasUsed": "4705355"
+  },
+  "borrowerLimit": "60000000000",
+  "borrowerBand": "1",
+  "decision0Approved": "true",
+  "decision0Band": "1",
+  "borrowerBalanceMicro": "20000000000",
+  "decision1Approved": "false",
+  "decision1Band": "3",
+  "antiProbingCooldownRevert": "The contract function \"requestCredit\" reverted.",
+  "checkGateLender2": {
+    "checksInWindow": 1,
+    "windowStart": "1797427904",
+    "lastCheckAt": "1797427904",
+    "totalChecks": 1,
+    "nextAllowedAt": "1797427964"
+  },
+  "repayProof": {
+    "amountMicro": "20000000000",
+    "tx": "0xc3203c6a2f920567859035947bbcad2d3019f6edd0d7da2beac3b200171d1e1e",
+    "block": "148819392",
+    "before": {
+      "totalDebtMicro": "55000000000",
+      "band": "3",
+      "remainingLimitMicro": "5000000000",
+      "repaidTotalMicro": "0"
+    },
+    "after": {
+      "totalDebtMicro": "35000000000",
+      "band": "3",
+      "remainingLimitMicro": "25000000000",
+      "repaidTotalMicro": "20000000000"
+    }
+  },
+  "decision2Approved": "true",
+  "decision2Band": "3",
+  "auditorBand": "3",
+  "auditorHealth": "true",
+  "owner": "0xA0B37Cf9e0F4ed054cB1ead7065AABC7538A54b5",
+  "borrower": "0xd39Eb075024E8eb6a16F81F1145E9FBB2DD7e338",
+  "lender2": "0x18868aCC2e57784C719954138D429fe455ba9F76",
+  "previousDeployment": {
+    "steps": [
+      {
+        "label": "fund borrower",
+        "tx": "0x964f183c93afbf9d5875e19d3d66bebe3a9a976d36049fec4fb2d3bddaac8225",
+        "status": "success",
+        "gasUsed": "21000",
+        "block": "148811486"
+      },
+      {
+        "label": "fund lender2",
+        "tx": "0x6ed5c8779eb7aab6a1226ff235c79aaa57b186a8761037370cb6c6197f4cfd0b",
+        "status": "success",
+        "gasUsed": "21000",
+        "block": "148811497"
+      },
+      {
+        "label": "registerLender owner",
+        "tx": "0x4644a000f94ee59caaf51212650120e12352dc067bb4095d7179aab196235102",
+        "status": "success",
+        "gasUsed": "45409",
+        "block": "148811529"
+      },
+      {
+        "label": "registerLender lender2",
+        "tx": "0x7af27887bd6487e8fe9a8a99c167f01dd70aa0b1f54791c1692c5e81bb0d2411",
+        "status": "success",
+        "gasUsed": "45409",
+        "block": "148811544"
+      },
+      {
+        "label": "registerAttestor owner",
+        "tx": "0xd0276a28dabb4c525bbac93a1fd4ec06518f7dbcc01a45d46a1a2a52a7e05b7c",
+        "status": "success",
+        "gasUsed": "45432",
+        "block": "148811550"
+      },
+      {
+        "label": "registerBorrower",
+        "tx": "0xb53bcb946525fc79d01da2c83a4c93af378a426c8b089c1a553946c330a93b42",
+        "status": "success",
+        "gasUsed": "705968",
+        "block": "148811561"
+      },
+      {
+        "label": "faucet lender1 100000 cUSDT",
+        "tx": "0x473b5ad2febcaeac59126004f2e02e40d937de7f59c1793e1585afa104d1f4d4",
+        "status": "success",
+        "gasUsed": "260475",
+        "block": "148811571"
+      },
+      {
+        "label": "lender1 setOperator bureau",
+        "tx": "0xcbcf3070990196892ee9bb02902a13f736f8663e4997cc336191cdcc13f8d3cd",
+        "status": "success",
+        "gasUsed": "46613",
+        "block": "148811582"
+      },
+      {
+        "label": "borrower setOperator bureau",
+        "tx": "0x643e5739ea5044ffdeed3d108c29128c2b7f2ebd3c3d4d883dc2c65a34fc170b",
+        "status": "success",
+        "gasUsed": "46613",
+        "block": "148811592"
+      },
+      {
+        "label": "submitCashflowAttestation 10000",
+        "tx": "0xa7a10eb5d00f05b665c0de9f4f9959e466c4aa25b91e6a8e0d55f4dfa5bbe867",
+        "status": "success",
+        "gasUsed": "914378",
+        "block": "148811657"
+      },
+      {
+        "label": "requestCredit 20000 lender1",
+        "tx": "0xe42744be4d5eec83348ee65b1c26eb135d1b127e23b2379270c7d8c9b8528b38",
+        "status": "success",
+        "gasUsed": "822046",
+        "block": "148811729"
+      },
+      {
+        "label": "executeDisbursement 0",
+        "tx": "0x832271297d82ec46b87ac75e9073cef0aa5021112042027deae091ebe7d1fbe7",
+        "status": "success",
+        "gasUsed": "1258091",
+        "block": "148811760"
+      },
+      {
+        "label": "reportExposure 35000 lender2",
+        "tx": "0x74f9281dd58846deb47c2fda37a8899dc9a3fd1428434dd2cb6f7b011052ab60",
+        "status": "success",
+        "gasUsed": "1260572",
+        "block": "148811808"
+      },
+      {
+        "label": "requestCredit 10000 lender2",
+        "tx": "0xae1ecb03895b555e0c5f04f7dbfcde1cf4fd9c903966f8372d74ae71ac99bbf7",
+        "status": "success",
+        "gasUsed": "804970",
+        "block": "148811851"
+      },
+      {
+        "label": "grantAuditor",
+        "tx": "0x2b97520175166914b7db76a1db017a861ebe9566c50136435f36a0e73651dc19",
+        "status": "success",
+        "gasUsed": "92970",
+        "block": "148811877"
+      },
+      {
+        "label": "refreshAuditorView",
+        "tx": "0x782c86f4b29d40ff85782a951f8defb410a98555b5cb67f6e6d28913854111d8",
+        "status": "success",
+        "gasUsed": "443630",
+        "block": "148811887"
+      },
+      {
+        "label": "repay 15000 borrower to lender1",
+        "tx": "0x5198567292d6205efa6d6c5470850dbae3b96dc3737e15257b8b38cde8f10076",
+        "status": "success",
+        "gasUsed": "1412791",
+        "block": "148818610"
+      }
+    ],
+    "token": {
+      "address": "0xa7714cfaa4a683349b410d5ed488aa31b30585b6",
+      "tx": "0xe4a725f31b76268d596512c6cf2aebb957f10c2d9fc0f0e15be7a29a545494d1",
+      "gasUsed": "1668349"
+    },
+    "bureau": {
+      "address": "0x2c4d725b04f229ddf51b62ed733dae3d723fd5cb",
+      "tx": "0x7c6414f94fe41fe0bcc7b5330d26b097af598d7bc2b03266d58a60aa8c1462ed",
+      "gasUsed": "4234549"
+    },
+    "borrowerLimit": "60000000000",
+    "borrowerBand": "1",
+    "decision0Approved": "true",
+    "decision0Band": "1",
+    "borrowerBalanceMicro": "20000000000",
+    "decision1Approved": "false",
+    "decision1Band": "3",
+    "auditorBand": "3",
+    "auditorHealth": "true",
+    "owner": "0xA0B37Cf9e0F4ed054cB1ead7065AABC7538A54b5",
+    "borrower": "0xd39Eb075024E8eb6a16F81F1145E9FBB2DD7e338",
+    "lender2": "0x18868aCC2e57784C719954138D429fe455ba9F76",
+    "repayProof": {
+      "amountMicro": "15000000000",
+      "tx": "0x5198567292d6205efa6d6c5470850dbae3b96dc3737e15257b8b38cde8f10076",
+      "before": {
+        "totalDebtMicro": "55000000000",
+        "band": "3",
+        "remainingLimitMicro": "5000000000",
+        "repaidTotalMicro": "0",
+        "borrowerBalanceMicro": "20000000000"
+      },
+      "after": {
+        "totalDebtMicro": "40000000000",
+        "band": "3",
+        "remainingLimitMicro": "20000000000",
+        "repaidTotalMicro": "15000000000",
+        "borrowerBalanceMicro": "5000000000"
+      }
+    }
+  }
+}
