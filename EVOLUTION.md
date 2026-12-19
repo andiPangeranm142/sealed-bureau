@@ -1,0 +1,42 @@
+# SealedBureau evolution notes
+
+Why this upgrade exists, what pattern it follows, and what it does not claim.
+
+## Winner pattern, read from public sources
+
+Zama Developer Program winners across seasons share a shape that is visible in the official winner posts. Confidential Safe Wallet kept the familiar Safe approval workflow and added confidentiality. Ghostlend made lending positions stop signalling the market. Cifra took invoice factoring, a large workflow that cannot sit on a public ledger, and kept amounts encrypted end to end. Paayee won on consumer simplicity. The bounty winners made the confidential token layer legible in one flow.
+
+The strongest visible rivals in this hackathon gallery point the same way. QuietDesk leads on measured anti leakage proof. Disclosure Gate leads on verifiable compliance evidence and explicit HCU accounting. SealedPay leads on distribution through Telegram and an API. Veil402 leads on an agent payment narrative. Menmo leads on breadth and a mainnet claim, with a plaintext escrow caveat.
+
+The pattern is not a feature list. It is a familiar workflow, a confidentiality boundary a judge can inspect, measured cost, and a distribution path into software people already use.
+
+## What changed in SealedBureau
+
+The app now opens on a Proof tab. With no wallet connected, it reads BNB Chain testnet RPC live and verifies six recorded receipts by status and exact gas: attestation, first approval, rival exposure, double borrowing decline, repayment, and approval after repayment. It also reads both contract code objects and the public decision count. A row passes only when the chain answer matches the deployment record.
+
+The same tab states the decryption boundary as a table, repeats the measured HCU cost and the public edges, gives lenders a copyable viem starter, and names the mainnet readiness gaps without theatre.
+
+This follows the winner pattern legally. No rival project was copied. The mechanism stays ours: cross lender aggregate debt, attested cashflow, bucketed anti probing checks, and a verdict plus band as the only lender output. What changed is judge path and distribution surface: proof in one click, integration in minutes.
+
+## Strict score estimate
+
+These are builder estimates against the five official criteria, not jury scores. No weights are published.
+
+| Criterion | Before | After | Reason |
+| --- | ---: | ---: | --- |
+| Use case | 8.0 | 8.0 | Double borrowing needs a shared check that lenders will only feed if figures stay sealed. No duplicate concept was visible in the gallery teardown. |
+| Confidentiality design | 7.5 | 8.0 | ACL table, event audit, HCU accounting, and anti probing already existed. The boundary is now inspectable in the app itself. Under reporting remains governance, not proof. |
+| Functionality | 8.0 | 8.5 | Full testnet flow was proven. The proof room now re-verifies receipts and contract code live for any visitor. |
+| UX | 6.5 | 7.5 | Role panels existed but asked for a wallet first. Judges now land on proof with no wallet, then enter lender, borrower, auditor, or attestor flows. |
+| Mainnet readiness | 5.5 | 6.5 | Tests, docs, measured cost, and a lender starter help. Mock token, single attestor governance, Sepolia key verification dependency, and no independent audit still cap this score. |
+
+Estimated total moves from 35.5 of 50 to 38.5 of 50. That is a stronger entry, not a promised placement. The field was 23 Zama projects at teardown and can grow until the deadline.
+
+## Remaining holes
+
+- Lender under reporting and attestor truth are accountable governance problems, not cryptographic proof.
+- Addresses, timing, relationships, and check frequency are public.
+- A patient lender can probe coarse headroom slowly. The gate makes it slow and attributable.
+- No real lender pilot, no production token, no independent security review.
+- Decryption from a physical phone browser still needs a manual check.
+- Final HackQuest submission and reward wallet connection remain separate steps.

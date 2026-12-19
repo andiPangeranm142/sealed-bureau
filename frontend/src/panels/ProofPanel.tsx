@@ -1,0 +1,277 @@
+import { useCallback, useEffect, useState } from 'react';
+import { bureauAbi } from '../abi';
+import { BUREAU_ADDRESS, RPC_URL, TOKEN_ADDRESS, explorerAddressUrl, explorerTxUrl } from '../config';
+import { publicClient } from '../lib/chain';
+
+type Receipt = {
+  label: string;
+  claim: string;
+  hash: `0x${string}`;
+  expectedGas: number;
+};
+
+const RECEIPTS: Receipt[] = [
+  {
+    label: 'Cashflow attested',
+    claim: 'Signed attestation accepted. Borrower limit decrypted as 60,000, band 1.',
+    hash: '0x55c1d8a3c9576d2c401f125b64c0962f3ebbd883485c1d2df326bfc9f6b8c674',
+    expectedGas: 914390,
+  },
+  {
+    label: 'First check approved',
+    claim: 'Lender one approved for 20,000 and decrypted only the verdict and band.',
+    hash: '0x7e8f1ff8e1567a5715eef70e10fd193944b44632b81024d1126fc1d6504ae79b',
+    expectedGas: 879914,
+  },
+  {
+    label: 'Rival exposure sealed',
+    claim: 'Lender two reported 35,000 as ciphertext. Total debt reached 55,000 of 60,000.',
+    hash: '0xc0d05391536ae64791b0aa60630d30375b0e2fab7e958f41be8c30ca6d0c03ce',
+    expectedGas: 1260640,
+  },
+  {
+    label: 'Double borrowing declined',
+    claim: 'A further 10,000 request was declined on ciphertext. Neither lender saw the other exposure.',
+    hash: '0x74988f77896f32cd864d9157bf21feba56d2e61b59787a73a258dbdefef80061',
+    expectedGas: 862814,
+  },
+  {
+    label: 'Repayment reduced sealed debt',
+    claim: '20,000 repaid. Total debt decrypted 55,000 before and 35,000 after.',
+    hash: '0xc3203c6a2f920567859035947bbcad2d3019f6edd0d7da2beac3b200171d1e1e',
+    expectedGas: 1412724,
+  },
+  {
+    label: 'Same request approved after repayment',
+    claim: 'Headroom restored on ciphertext, so the declined 10,000 request then approved.',
+    hash: '0xa557364e2fbebd4beaf2c5caecb3afb192ca82c89f400ef22696378441d5add8',
+    expectedGas: 845871,
+  },
+];
+
+type CheckState =
+  | { status: 'idle' }
+  | { status: 'running' }
+  | {
+      status: 'done';
+      checkedAt: string;
+      blockNumber: string;
+      bureauCodeBytes: number;
+      tokenCodeBytes: number;
+      decisionCount: string;
+      rows: Array<Receipt & { ok: boolean; gasUsed: number | null; block: string | null; logs: number | null }>;
+    }
+  | { status: 'failed'; message: string };
+
+const SDK_SNIPPET = `import { createPublicClient, http } from 'viem';
+import { bscTestnet } from 'viem/chains';
+
+const bureau = '0x63dca947f287075f7c49453d953cfca205600337';
+const client = createPublicClient({ chain: bscTestnet, transport: http() });
+
+// Public facts need no wallet and reveal no amount.
+const decisionCount = await client.readContract({
+  address: bureau,
+  abi: bureauAbi,
+  functionName: 'decisionCount',
+});
+
+// A lender then encrypts the proposed amount with the Zama SDK,
+// calls requestCredit(borrower, encryptedAmount, inputProof),
+// and decrypts only its own approved flag and band snapshot.`;
+
+export function ProofPanel() {
+  const [state, setState] = useState<CheckState>({ status: 'idle' });
+  const [copied, setCopied] = useState(false);
+
+  const verify = useCallback(async () => {
+    setState({ status: 'running' });
+    try {
+      const [blockNumber, bureauCode, tokenCode, decisionCount, receipts] = await Promise.all([
+        publicClient.getBlockNumber(),
+        publicClient.getCode({ address: BUREAU_ADDRESS }),
+        publicClient.getCode({ address: TOKEN_ADDRESS }),
+        publicClient.readContract({
+          address: BUREAU_ADDRESS,
+          abi: bureauAbi,
+          functionName: 'decisionCount',
+        }),
+        Promise.all(
+          RECEIPTS.map(async (receipt) => {
+            const found = await publicClient.getTransactionReceipt({ hash: receipt.hash });
+            const gasUsed = Number(found.gasUsed);
+            return {
+              ...receipt,
+              ok: found.status === 'success' && gasUsed === receipt.expectedGas,
+              gasUsed,
+              block: found.blockNumber.toString(),
+              logs: found.logs.length,
+            };
+          }),
+        ),
+      ]);
+      setState({
+        status: 'done',
+        checkedAt: new Date().toLocaleString(),
+        blockNumber: blockNumber.toString(),
+        bureauCodeBytes: bureauCode ? (bureauCode.length - 2) / 2 : 0,
+        tokenCodeBytes: tokenCode ? (tokenCode.length - 2) / 2 : 0,
+        decisionCount: decisionCount.toString(),
+        rows: receipts,
+      });
+    } catch (error) {
+      setState({
+        status: 'failed',
+        message: error instanceof Error ? error.message : 'The public RPC did not answer.',
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void verify();
+  }, [verify]);
+
+  async function copySnippet() {
+    try {
+      await navigator.clipboard.writeText(SDK_SNIPPET);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  const passed = state.status === 'done' ? state.rows.filter((row) => row.ok).length : 0;
+
+  return (
+    <div className="panel proof-panel">
+      <p className="role-line">
+        <strong>Judge proof room.</strong> No wallet, no trust in this page. Every row below is
+        read live from BNB Chain testnet RPC and matched against the recorded gas. Amounts stay
+        sealed. The receipts prove the flow ran.
+      </p>
+
+      <section className="ledger-section" aria-label="Live proof verification">
+        <div className="section-head">
+          <span className="section-index">01</span>
+          <div>
+            <h3>Verify the double borrowing shield live</h3>
+            <p>
+              One click re-reads six receipts, both contract code objects, and the public decision
+              count from {RPC_URL}. A row passes only when the receipt succeeded and its gas
+              matches the deployment record exactly.
+            </p>
+          </div>
+        </div>
+
+        <div className="action-row">
+          <button type="button" className="btn btn-primary" onClick={verify} disabled={state.status === 'running'}>
+            {state.status === 'running' ? 'Reading chain 97...' : 'Verify again from RPC'}
+          </button>
+          <a className="btn btn-ghost proof-link" href={explorerAddressUrl(BUREAU_ADDRESS)} target="_blank" rel="noreferrer">
+            Open bureau on explorer
+          </a>
+        </div>
+
+        {state.status === 'running' && (
+          <p className="proof-status" role="status">Reading receipts and contract code from chain 97.</p>
+        )}
+        {state.status === 'failed' && (
+          <p className="wallet-error" role="alert">
+            Live verification could not complete: {state.message}. The recorded hashes below stay
+            available on the explorer.
+          </p>
+        )}
+        {state.status === 'done' && (
+          <>
+            <div className="proof-summary" role="status">
+              <strong>{passed} of {state.rows.length} receipts matched.</strong>
+              <span>Block {state.blockNumber}</span>
+              <span>{state.decisionCount} decisions recorded</span>
+              <span>Bureau code {state.bureauCodeBytes.toLocaleString()} bytes</span>
+              <span>Token code {state.tokenCodeBytes.toLocaleString()} bytes</span>
+              <span>Checked {state.checkedAt}</span>
+            </div>
+            <ol className="proof-list">
+              {state.rows.map((row, index) => (
+                <li key={row.hash} className="proof-row">
+                  <span className={row.ok ? 'proof-mark proof-pass' : 'proof-mark proof-fail'} aria-label={row.ok ? 'passed' : 'failed'}>
+                    {row.ok ? 'PASS' : 'CHECK'}
+                  </span>
+                  <div>
+                    <h4>{index + 1}. {row.label}</h4>
+                    <p>{row.claim}</p>
+                    <p className="proof-meta mono">
+                      block {row.block} · gas {row.gasUsed?.toLocaleString()} · {row.logs} logs ·{' '}
+                      <a href={explorerTxUrl(row.hash)} target="_blank" rel="noreferrer">
+                        {row.hash.slice(0, 10)}...{row.hash.slice(-8)}
+                      </a>
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </section>
+
+      <section className="ledger-section" aria-label="Confidentiality boundary">
+        <div className="section-head">
+          <span className="section-index">02</span>
+          <div>
+            <h3>Who can decrypt what</h3>
+            <p>The boundary is narrow because grants persist per handle. This is the product, stated plainly.</p>
+          </div>
+        </div>
+        <div className="proof-table-wrap">
+          <table className="proof-table">
+            <thead>
+              <tr><th>Value</th><th>Borrower</th><th>Requesting lender</th><th>Rival lender</th><th>Auditor</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Cashflow</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+              <tr><td>Total debt and limit</td><td>Own file</td><td>No</td><td>No</td><td>No</td></tr>
+              <tr><td>Exposure</td><td>No split</td><td>Own only</td><td>No</td><td>No</td></tr>
+              <tr><td>Verdict and band</td><td>No</td><td>Own check</td><td>No</td><td>Derived band</td></tr>
+              <tr><td>Approved amount</td><td>No</td><td>No grant</td><td>No</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="proof-note">
+          Measured cost: one credit check is about 2.71 million HCU. The anti probing bucket
+          division costs 715,000 HCU on purpose, so fine amount changes cannot move a verdict.
+          No contract event carries an amount, a band, or an outcome. Addresses, timing, and
+          check frequency remain public. This protects figures, not footsteps.
+        </p>
+      </section>
+
+      <section className="ledger-section" aria-label="Lender integration">
+        <div className="section-head">
+          <span className="section-index">03</span>
+          <div>
+            <h3>Lender integration in minutes</h3>
+            <p>
+              Winners in this ecosystem meet builders inside familiar workflows. SealedBureau
+              exposes the same boundary to any lender backend: read public facts freely, encrypt
+              the request, receive only a verdict and a band.
+            </p>
+          </div>
+        </div>
+        <pre className="proof-code"><code>{SDK_SNIPPET}</code></pre>
+        <div className="action-row">
+          <button type="button" className="btn btn-secondary" onClick={copySnippet}>
+            {copied ? 'Copied' : 'Copy lender starter'}
+          </button>
+          <a className="btn btn-ghost proof-link" href="https://github.com/andiPangeranm142/sealed-bureau" target="_blank" rel="noreferrer">
+            Read the code
+          </a>
+        </div>
+        <p className="proof-note">
+          Mainnet readiness, without theatre: replace the mock token with a production
+          confidential token, govern attestor admission beyond one registered attestor, monitor
+          probing beyond the onchain gate, remove the Sepolia key verification dependency when
+          BNB Chain support lands, and complete an independent security review before real funds.
+        </p>
+      </section>
+    </div>
+  );
+}

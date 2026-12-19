@@ -48,6 +48,7 @@ Facts below are checked facts from the spike, the mock test run, and one full pr
 | Anti probing gate, immediate varied amount check rejected on chain, public gate counters | Proven on testnet and in mock tests | `getCheckGate` counters in `deployments.json`; cooldown, window cap, and bucket granularity in `test/SealedBureau.ts` |
 | Contract tests | 8 passing, 0 failing, mock FHE | `npm test` in the project root |
 | App website | Live | https://sealed-bureau.pages.dev |
+| Judge proof room | Live in app | Proof tab re-reads six receipts, both contract code objects, and decision count from chain 97 RPC with no wallet |
 
 ## Feature status
 
@@ -68,7 +69,8 @@ Status words mean exactly this: working means checked end to end, partial means 
 | Auditor band and health handles | Working | Auditor decrypted derived band 3 and health true on testnet, amount handles denied in mock tests |
 | Frontend with named encrypted and pending states | Working | Live at sealed-bureau.pages.dev with COOP and COEP headers. A browser harness against the live page connected a testnet wallet, read the lender role from chain, sent a faucet transaction, and decrypted an approved decision and band. Network transport in that harness was bridged through Node because the test VM browser cannot egress HTTPS directly, so decryption from a physical phone browser remains a separate manual check |
 | App website | Working | Live at https://sealed-bureau.pages.dev |
-| X post, video pitch, X thread or article | Not yet | Submission deliverables, produced after the live flow works |
+| Judge proof room and lender starter | Working | Proof tab verifies recorded receipts live by status and exact gas, states the decryption boundary, and gives a copyable viem lender starter |
+| X post and video pitch | Working | X post https://x.com/aeronnnnnnn_/status/2133567484817248311 and video https://www.youtube.com/watch?v=3yDtS3NgngY |
 
 ## Privacy and cost, measured
 
@@ -127,6 +129,7 @@ zama-credit-bureau/
   BRAND.md           Name check, positioning, tagline, voice, example copy
   ARCHITECTURE.md    Diagram, contract design, limit policy, decryption table, threat model
   PRIVACY-EVIDENCE.md HCU counts, ACL evidence, event leakage audit, gas side channels
+  EVOLUTION.md       Winner pattern, strict score estimate, proof room rationale, remaining holes
   README.md          This file: problem, solution, proof, feature status, limits, judging map
   contracts/         SealedBureau and ConfidentialUSDT mock contracts
   test/              Contract tests

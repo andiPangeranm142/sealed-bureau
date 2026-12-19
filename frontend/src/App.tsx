@@ -25,10 +25,12 @@ import { AttestorPanel } from './panels/AttestorPanel';
 import { AuditorPanel } from './panels/AuditorPanel';
 import { BorrowerPanel } from './panels/BorrowerPanel';
 import { LenderPanel } from './panels/LenderPanel';
+import { ProofPanel } from './panels/ProofPanel';
 
-type RoleTab = 'lender' | 'borrower' | 'auditor' | 'attestor';
+type RoleTab = 'proof' | 'lender' | 'borrower' | 'auditor' | 'attestor';
 
 const TABS: Array<{ id: RoleTab; label: string; line: string }> = [
+  { id: 'proof', label: 'Proof', line: 'Verify the sealed flow live from chain 97, no wallet needed.' },
   { id: 'lender', label: 'Lender', line: 'Report sealed exposure, ask for a verdict, disburse.' },
   { id: 'borrower', label: 'Borrower', line: 'Open your file, read your record, repay.' },
   { id: 'auditor', label: 'Auditor', line: 'Derived band and health, nothing more.' },
@@ -42,7 +44,7 @@ export default function App() {
   const [chainId, setChainId] = useState<number | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [walletError, setWalletError] = useState<string | null>(null);
-  const [tab, setTab] = useState<RoleTab>('lender');
+  const [tab, setTab] = useState<RoleTab>('proof');
   const [roles, setRoles] = useState<BureauContext['roles']>(null);
   const [decisionCount, setDecisionCount] = useState<string | null>(null);
   const [tokenLabel, setTokenLabel] = useState<string | null>(null);
@@ -224,10 +226,10 @@ export default function App() {
         </p>
         {!provider && (
           <p className="intro-note">
-            No injected wallet was found in this browser, so actions are unavailable here. Open
-            this page in a browser with a wallet extension, or inside a wallet app, then connect
-            on BNB Chain testnet. The registry and the privacy boundary below stay readable
-            either way.
+            No injected wallet was found in this browser. The Proof tab below still verifies
+            the sealed flow live with no wallet. For lender, borrower, auditor, and attestor
+            actions, open this page in a browser with a wallet extension, or inside a wallet
+            app, then connect on BNB Chain testnet.
           </p>
         )}
         {!contractsConfigured && (
@@ -258,6 +260,7 @@ export default function App() {
       </nav>
 
       <main>
+        {tab === 'proof' && <ProofPanel />}
         {tab === 'lender' && <LenderPanel ctx={ctx} />}
         {tab === 'borrower' && <BorrowerPanel ctx={ctx} />}
         {tab === 'auditor' && <AuditorPanel ctx={ctx} />}
