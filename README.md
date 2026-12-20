@@ -69,7 +69,7 @@ Status words mean exactly this: working means checked end to end, partial means 
 | Auditor band and health handles | Working | Auditor decrypted derived band 3 and health true on testnet, amount handles denied in mock tests |
 | Frontend with named encrypted and pending states | Working | Live at sealed-bureau.pages.dev with COOP and COEP headers. A browser harness against the live page connected a testnet wallet, read the lender role from chain, sent a faucet transaction, and decrypted an approved decision and band. Network transport in that harness was bridged through Node because the test VM browser cannot egress HTTPS directly, so decryption from a physical phone browser remains a separate manual check |
 | App website | Working | Live at https://sealed-bureau.pages.dev |
-| Judge proof room and lender starter | Working | Proof tab verifies recorded receipts live by status and exact gas, states the decryption boundary, and gives a copyable viem lender starter |
+| Judge proof room and lender starter | Working | Proof tab verifies recorded receipts live by status and exact gas, states the decryption boundary, counts the adversary view across 11 amount free events and the probing gate, reads the official Zama ERC-7984 cUSDCMock code live, and gives a copyable viem lender starter |
 | X post and video pitch | Working | X post https://x.com/aeronnnnnnn_/status/2133567484817248311 and video https://www.youtube.com/watch?v=3yDtS3NgngY |
 
 ## Privacy and cost, measured

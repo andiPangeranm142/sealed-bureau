@@ -58,6 +58,7 @@ type CheckState =
       blockNumber: string;
       bureauCodeBytes: number;
       tokenCodeBytes: number;
+      officialTokenCodeBytes: number;
       decisionCount: string;
       rows: Array<Receipt & { ok: boolean; gasUsed: number | null; block: string | null; logs: number | null }>;
     }
@@ -87,10 +88,11 @@ export function ProofPanel() {
   const verify = useCallback(async () => {
     setState({ status: 'running' });
     try {
-      const [blockNumber, bureauCode, tokenCode, decisionCount, receipts] = await Promise.all([
+      const [blockNumber, bureauCode, tokenCode, officialTokenCode, decisionCount, receipts] = await Promise.all([
         publicClient.getBlockNumber(),
         publicClient.getCode({ address: BUREAU_ADDRESS }),
         publicClient.getCode({ address: TOKEN_ADDRESS }),
+        publicClient.getCode({ address: '0xbD875FBC6048461f703691793049Da082CeF9e78' }),
         publicClient.readContract({
           address: BUREAU_ADDRESS,
           abi: bureauAbi,
@@ -116,6 +118,7 @@ export function ProofPanel() {
         blockNumber: blockNumber.toString(),
         bureauCodeBytes: bureauCode ? (bureauCode.length - 2) / 2 : 0,
         tokenCodeBytes: tokenCode ? (tokenCode.length - 2) / 2 : 0,
+        officialTokenCodeBytes: officialTokenCode ? (officialTokenCode.length - 2) / 2 : 0,
         decisionCount: decisionCount.toString(),
         rows: receipts,
       });
@@ -244,9 +247,49 @@ export function ProofPanel() {
         </p>
       </section>
 
-      <section className="ledger-section" aria-label="Lender integration">
+      <section className="ledger-section" aria-label="Adversary view">
         <div className="section-head">
           <span className="section-index">03</span>
+          <div>
+            <h3>Adversary view, measured</h3>
+            <p>
+              What a rival lender or a chain watcher actually learns, counted instead of asserted.
+              The bureau contract defines 11 events. Zero of them carry an amount, a band, or a
+              verdict. Every event field is an address or a decision id, so the public record
+              shows who acted and when, never how much.
+            </p>
+          </div>
+        </div>
+        <div className="proof-table-wrap">
+          <table className="proof-table">
+            <thead>
+              <tr><th>Attack</th><th>What it can learn</th><th>Cost imposed on chain</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Read every event</td><td>Relationships and timing only</td><td>Free, and useless for amounts</td></tr>
+              <tr><td>Probe with varied amounts</td><td>Nothing finer than a 1,000 cUSDT bucket</td><td>3 checks per lender and borrower each hour, 1 minute apart</td></tr>
+              <tr><td>Binary search the headroom</td><td>One coarse bucket boundary</td><td>About 6 checks for a 60,000 limit, so at least 2 hours, fully attributable</td></tr>
+              <tr><td>Decrypt a rival figure</td><td>Denied by the ACL grant table above</td><td>No grant exists to abuse</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="proof-note">
+          Probing is not impossible and this page does not claim it is. A patient lender can
+          learn coarse headroom over hours. The gate makes that slow, coarse, and attributable
+          to a registered lender identity, which is the honest boundary of the design.
+          {state.status === 'done' && (
+            <> Production token path, checked live: the official Zama ERC-7984 cUSDCMock on
+            chain 97 carries {state.officialTokenCodeBytes.toLocaleString()} bytes of code at
+            0xbD875FBC6048461f703691793049Da082CeF9e78. The demo settles in a local mock today.
+            Swapping settlement to the official confidential token is a named mainnet step, not
+            a claim made here.</>
+          )}
+        </p>
+      </section>
+
+      <section className="ledger-section" aria-label="Lender integration">
+        <div className="section-head">
+          <span className="section-index">04</span>
           <div>
             <h3>Lender integration in minutes</h3>
             <p>
