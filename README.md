@@ -46,7 +46,7 @@ Facts below are checked facts from the spike, the mock test run, and one full pr
 | Repayment of 20,000 cUSDT mock on the deployed contract, total debt decrypted 55,000 before and 35,000 after, remaining limit 5,000 before and 25,000 after, band 3 both times | Proven on testnet | tx `0xc3203c6a2f920567859035947bbcad2d3019f6edd0d7da2beac3b200171d1e1e`; the earlier deployment also proved a 15,000 repayment, tx `0x5198567292d6205efa6d6c5470850dbae3b96dc3737e15257b8b38cde8f10076` |
 | Headroom restored after repayment, the same 10,000 request declined before repayment approved after | Proven on testnet | tx `0xa557364e2fbebd4beaf2c5caecb3afb192ca82c89f400ef22696378441d5add8` |
 | Anti probing gate, immediate varied amount check rejected on chain, public gate counters | Proven on testnet and in mock tests | `getCheckGate` counters in `deployments.json`; cooldown, window cap, and bucket granularity in `test/SealedBureau.ts` |
-| Contract tests | 8 passing, 0 failing, mock FHE | `npm test` in the project root |
+| Contract tests | 10 passing, 0 failing, mock FHE | `npm test` in the project root |
 | App website | Live | https://sealed-bureau.pages.dev |
 | Judge proof room | Live in app | Proof tab re-reads six receipts, both contract code objects, and decision count from chain 97 RPC with no wallet |
 
@@ -140,3 +140,5 @@ zama-credit-bureau/
 ## Demo data
 
 All demo data is synthetic and labelled as synthetic where it appears. Demo borrowers, lenders, attestors, cashflow figures, exposures, and amounts are invented for testnet demonstration. The token is a mock confidential USDT. No real person, real business, real cashflow, or real debt is represented, and no real funds move at any point in the demo.
+
+Bonded governance is proven on a parallel bureau at 0x68c09f92cc54627ad1209ab54d28035fda292032 (governance-proof.json). Attestors and lenders lock a 0.01 tBNB bond before attestations and credit checks count, unbonded attestations revert, and disbursement exposure is recorded from the official cUSDCMock settlement transfer itself rather than a voluntary lender report. A challenged attestation resolved as fraud proven slashed the attestor bond to zero and deregistered the attestor on chain (tx 0xf2adb6ccd7bda7214a521676e0c7bb41af00ae56015d9f2b09740b7446dc176f). Lender under reporting disputes slash the same way. The arbiter of record resolves disputes in this deployment, so fraud judgment remains a governed decision while the economic cost is enforced by the contract. An auditor can open a challenge from the derived band and health view alone.

@@ -28,6 +28,10 @@ void describe('SealedBureau', async function () {
     await bureau.write.registerLender([lenderOne.account.address]);
     await bureau.write.registerLender([lenderTwo.account.address]);
     await bureau.write.registerAttestor([attestor.account.address]);
+    for (const wallet of [lenderOne, lenderTwo, attestor]) {
+      const bureauAsWallet = await asBureau(wallet, bureau.address);
+      await bureauAsWallet.write.stakeBond({ value: 10_000_000_000_000_000n });
+    }
     const bureauAsBorrower = await asBureau(borrower, bureau.address);
     await bureauAsBorrower.write.registerBorrower();
     return { token, bureau };
@@ -428,5 +432,35 @@ void describe('SealedBureau', async function () {
       await decrypt64(await token.read.confidentialBalanceOf([borrower.account.address]), token.address, borrower),
       10_000n * USDT,
     );
+  });
+
+  void it('slashes a bonded attestor when an attestation is proven false', async function () {
+    const { bureau } = await deployAll();
+    const { submit } = await attest(bureau, 10_000n * USDT, 41n);
+    await submit();
+    assert.equal(await bureau.read.attestationCount(), 1n);
+    const bureauAsAuditor = await asBureau(auditor, bureau.address);
+    await bureauAsAuditor.write.challengeAttestation([0n], { value: 2_000_000_000_000_000n });
+    const borrowerBefore = await publicClient.getBalance({ address: borrower.account.address });
+    await bureau.write.resolveAttestationChallenge([0n, true]);
+    assert.equal(await bureau.read.bondOf([attestor.account.address]), 0n);
+    assert.equal(await bureau.read.isAttestor([attestor.account.address]), false);
+    const borrowerAfter = await publicClient.getBalance({ address: borrower.account.address });
+    assert.equal(borrowerAfter - borrowerBefore, 5_000_000_000_000_000n);
+  });
+
+  void it('rejects unbonded attestors and slashes under reporting lenders', async function () {
+    const { bureau } = await deployAll();
+    await bureau.write.registerAttestor([stranger.account.address]);
+    const { submit } = await attest(bureau, 10_000n * USDT, 42n, stranger);
+    await assert.rejects(submit());
+    const bureauAsAuditor = await asBureau(auditor, bureau.address);
+    await bureauAsAuditor.write.disputeLenderReport(
+      [lenderOne.account.address, borrower.account.address],
+      { value: 2_000_000_000_000_000n },
+    );
+    await bureau.write.resolveLenderDispute([0n, true]);
+    assert.equal(await bureau.read.bondOf([lenderOne.account.address]), 0n);
+    assert.equal(await bureau.read.isLender([lenderOne.account.address]), false);
   });
 });

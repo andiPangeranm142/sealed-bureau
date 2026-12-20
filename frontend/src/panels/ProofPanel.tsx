@@ -65,6 +65,24 @@ const RECEIPTS: Receipt[] = [
     hash: '0x33728fa07be875013cf1557b53fc8d5e0d089bfd396cb0751f0a79808345643e',
     expectedGas: 1481345,
   },
+  {
+    label: 'Attestor bond locked',
+    claim: 'The attestor locked a 0.01 tBNB bond before its attestation counted. Unbonded attestations revert.',
+    hash: '0x7ee04dbfa66897367edc42ec95f3b52fc72ac945e68d08042cdf1ca1891f60d2',
+    expectedGas: 45465,
+  },
+  {
+    label: 'Settlement bound exposure',
+    claim: 'Disbursement of 20,000 in official cUSDCMock recorded exposure from the transfer itself, not a voluntary lender report. Total debt decrypted as 20,000.',
+    hash: '0xb987b7e6fad60d37f28454b505f488fa05a1f23198eef99947aba4da62307d80',
+    expectedGas: 1221756,
+  },
+  {
+    label: 'False attestation slashed',
+    claim: 'A challenged attestation resolved as fraud proven. The attestor bond went to zero and the attestor was deregistered on chain.',
+    hash: '0xf2adb6ccd7bda7214a521676e0c7bb41af00ae56015d9f2b09740b7446dc176f',
+    expectedGas: 88787,
+  },
 ];
 
 type CheckState =
@@ -177,7 +195,7 @@ export function ProofPanel() {
           <div>
             <h3>Verify the double borrowing shield live</h3>
             <p>
-              One click re-reads nine receipts, both contract code objects, and the public decision
+              One click re-reads twelve receipts, both contract code objects, and the public decision
               count from {RPC_URL}. A row passes only when the receipt succeeded and its gas
               matches the deployment record exactly.
             </p>
@@ -272,7 +290,7 @@ export function ProofPanel() {
             <h3>Adversary view, measured</h3>
             <p>
               What a rival lender or a chain watcher actually learns, counted instead of asserted.
-              The bureau contract defines 11 events. Zero of them carry an amount, a band, or a
+              The bureau contract defines 18 events. Zero of them carry an amount, a band, or a
               verdict. Every event field is an address or a decision id, so the public record
               shows who acted and when, never how much.
             </p>
@@ -301,6 +319,11 @@ export function ProofPanel() {
             0xbD875FBC6048461f703691793049Da082CeF9e78. A parallel bureau at
             0x34b527b6070eaf5b2f153e216b0e9188cc2c90da settles in that token: wrap, disbursement,
             and repayment receipts are rows 7 to 9 above, with decrypted balances matching.
+            Bonded governance runs on a parallel bureau at
+            0x68c09f92cc54627ad1209ab54d28035fda292032: attestor and lender bonds, settlement
+            bound exposure, and a slashed false attestation are rows 10 to 12 above. The arbiter
+            of record resolves disputes in this deployment, so fraud judgment stays a governed
+            decision while the economic cost is enforced by the contract.
             The recorded demo bureau keeps its local mock so its six receipts stay untouched.</>
           )}
         </p>

@@ -14,7 +14,7 @@ The pattern is not a feature list. It is a familiar workflow, a confidentiality 
 
 The app now opens on a Proof tab. With no wallet connected, it reads BNB Chain testnet RPC live and verifies six recorded receipts by status and exact gas: attestation, first approval, rival exposure, double borrowing decline, repayment, and approval after repayment. It also reads both contract code objects and the public decision count. A row passes only when the chain answer matches the deployment record.
 
-The same tab states the decryption boundary as a table, repeats the measured HCU cost and the public edges, gives lenders a copyable viem starter, and names the mainnet readiness gaps without theatre. An adversary view section counts the leakage surface: 11 contract events, zero carrying an amount, band, or verdict, plus the probing cost imposed by the bucket and rate gate. It also carries official settlement receipts: the bureau now talks to its token through the ERC-7984 confidentialTransferFrom interface only, and a parallel bureau at 0x34b527b6070eaf5b2f153e216b0e9188cc2c90da settles in the official Zama cUSDCMock on chain 97, with wrap, a 20,000 disbursement, and a 5,000 repayment proven and decrypted balances matching (official-settlement.json). The recorded demo bureau keeps its local mock so its six receipts stay untouched.
+The same tab states the decryption boundary as a table, repeats the measured HCU cost and the public edges, gives lenders a copyable viem starter, and names the mainnet readiness gaps without theatre. An adversary view section counts the leakage surface: 18 contract events, zero carrying an amount, band, or verdict, plus the probing cost imposed by the bucket and rate gate. It also carries official settlement receipts: the bureau now talks to its token through the ERC-7984 confidentialTransferFrom interface only, and a parallel bureau at 0x34b527b6070eaf5b2f153e216b0e9188cc2c90da settles in the official Zama cUSDCMock on chain 97, with wrap, a 20,000 disbursement, and a 5,000 repayment proven and decrypted balances matching (official-settlement.json). The recorded demo bureau keeps its local mock so its six receipts stay untouched.
 
 This follows the winner pattern legally. No rival project was copied. The mechanism stays ours: cross lender aggregate debt, attested cashflow, bucketed anti probing checks, and a verdict plus band as the only lender output. What changed is judge path and distribution surface: proof in one click, integration in minutes.
 
@@ -30,13 +30,15 @@ These are builder estimates against the five official criteria, not jury scores.
 | UX | 6.5 | 7.5 | Role panels existed but asked for a wallet first. Judges now land on proof with no wallet, then enter lender, borrower, auditor, or attestor flows. |
 | Mainnet readiness | 5.5 | 7.0 | Tests, docs, measured cost, a lender starter, and settlement proven in the official Zama ERC-7984 cUSDCMock through a parallel bureau. A production token, single attestor governance, Sepolia key verification dependency, and no independent audit still cap this score. |
 
-Estimated total moves from 35.5 of 50 to 39.0 of 50. That is a stronger entry, not a promised placement. The field was 23 Zama projects at teardown and can grow until the deadline.
+Estimated total moves from 35.5 of 50 to 39.5 of 50 with bonded governance proven. That is a stronger entry, not a promised placement. The field was 23 Zama projects at teardown and can grow until the deadline.
 
 ## Remaining holes
 
-- Lender under reporting and attestor truth are accountable governance problems, not cryptographic proof.
+- Lender under reporting and attestor truth now carry bonded, slashable cost and settlement bound exposure, proven on chain. Fraud judgment still rests with the arbiter of record, and loans settled entirely outside the bureau can only be disputed, not prevented.
 - Addresses, timing, relationships, and check frequency are public.
 - A patient lender can probe coarse headroom slowly. The gate makes it slow and attributable.
 - No real lender pilot, no production token yet (official testnet token settlement is proven), no independent security review.
 - Decryption from a physical phone browser still needs a manual check.
 - Final HackQuest submission and reward wallet connection remain separate steps.
+
+Bonded governance is proven on a parallel bureau at 0x68c09f92cc54627ad1209ab54d28035fda292032 (governance-proof.json). Attestors and lenders lock a 0.01 tBNB bond before attestations and credit checks count, unbonded attestations revert, and disbursement exposure is recorded from the official cUSDCMock settlement transfer itself rather than a voluntary lender report. A challenged attestation resolved as fraud proven slashed the attestor bond to zero and deregistered the attestor on chain (tx 0xf2adb6ccd7bda7214a521676e0c7bb41af00ae56015d9f2b09740b7446dc176f). Lender under reporting disputes slash the same way. The arbiter of record resolves disputes in this deployment, so fraud judgment remains a governed decision while the economic cost is enforced by the contract. An auditor can open a challenge from the derived band and health view alone.

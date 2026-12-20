@@ -52,6 +52,19 @@ contract SealedBureau is ZamaMultiChainConfig {
     /// decision. Probing resolution is one bucket, never one micro unit.
     uint64 public constant APPROVAL_BUCKET = 1_000_000_000;
 
+    /// @notice Economic bond an attestor must lock before its attestations
+    /// count. A proven false attestation slashes the bond, so lying has a
+    /// priced cost instead of relying on reputation alone.
+    uint256 public constant MIN_ATTESTOR_BOND = 0.01 ether;
+    /// @notice Economic bond a lender must lock before credit checks and
+    /// disbursements. Proven under reporting slashes the bond.
+    uint256 public constant MIN_LENDER_BOND = 0.01 ether;
+    /// @notice Bond a challenger locks to open a dispute. Returned when the
+    /// challenge is upheld, paid to the challenged party when it fails, so
+    /// disputes cannot be spammed for free.
+    uint256 public constant CHALLENGE_BOND = 0.002 ether;
+    uint64 public constant CHALLENGE_WINDOW = 30 days;
+
     IConfidentialSettlementToken public immutable token;
     address public immutable owner;
 
@@ -102,6 +115,30 @@ contract SealedBureau is ZamaMultiChainConfig {
 
     Decision[] private _decisions;
 
+    struct AttestationRecord {
+        address attestor;
+        address borrower;
+        uint64 issuedAt;
+        address challenger;
+        bool challenged;
+        bool resolved;
+        bool fraudProven;
+    }
+
+    struct LenderDispute {
+        address lender;
+        address borrower;
+        address challenger;
+        bool resolved;
+        bool fraudProven;
+    }
+
+    AttestationRecord[] private _attestations;
+    LenderDispute[] private _lenderDisputes;
+    mapping(address account => uint256) private _bonds;
+    mapping(address account => uint256) private _openDisputes;
+    bool private _paying;
+
     event LenderRegistered(address indexed lender);
     event AttestorRegistered(address indexed attestor);
     event BorrowerRegistered(address indexed borrower);
@@ -113,6 +150,16 @@ contract SealedBureau is ZamaMultiChainConfig {
     event Repaid(address indexed borrower, address indexed lender);
     event AuditorGranted(address indexed borrower, address indexed auditor);
     event AuditorViewRefreshed(address indexed borrower, address indexed auditor);
+    event BondStaked(address indexed account, uint256 amount, uint256 totalBond);
+    event BondWithdrawn(address indexed account, uint256 amount);
+    event AttestationRecorded(uint256 indexed attestationId, address indexed attestor, address indexed borrower);
+    event AttestationChallenged(uint256 indexed attestationId, address indexed challenger);
+    event AttestationChallengeResolved(uint256 indexed attestationId, bool fraudProven, uint256 slashed);
+    event LenderReportDisputed(uint256 indexed disputeId, address indexed lender, address indexed borrower);
+    event LenderDisputeResolved(uint256 indexed disputeId, bool fraudProven, uint256 slashed);
+    /// @notice Exposure was recorded from the settlement transfer itself,
+    /// not from a voluntary lender report.
+    event SettlementExposureRecorded(uint256 indexed decisionId, address indexed lender, address indexed borrower);
 
     error NotOwner();
     error NotLender();
@@ -130,6 +177,15 @@ contract SealedBureau is ZamaMultiChainConfig {
     error NotAuditor();
     error CheckRateLimited(uint64 nextAllowedAt);
     error CheckCooldown(uint64 nextAllowedAt);
+    error BondTooSmall(uint256 required, uint256 provided);
+    error BondLockedByDispute();
+    error InsufficientBond();
+    error AttestationNotFound();
+    error AlreadyChallenged();
+    error ChallengeWindowClosed();
+    error DisputeNotFound();
+    error AlreadyResolved();
+    error PaymentFailed();
 
     constructor(address tokenAddress) {
         if (tokenAddress == address(0)) revert ZeroAddress();
@@ -223,6 +279,7 @@ contract SealedBureau is ZamaMultiChainConfig {
         address signer = _recoverSigner(digest, signature);
         if (signer == address(0)) revert InvalidSignature();
         if (!_attestors[signer]) revert AttestorNotRegistered();
+        if (_bonds[signer] < MIN_ATTESTOR_BOND) revert BondTooSmall(MIN_ATTESTOR_BOND, _bonds[signer]);
         if (_usedNonces[signer][nonce]) revert NonceAlreadyUsed();
         _usedNonces[signer][nonce] = true;
 
@@ -231,6 +288,19 @@ contract SealedBureau is ZamaMultiChainConfig {
         state.hasCashflow = true;
         FHE.allowThis(cashflow);
         _recompute(borrower);
+        uint256 attestationId = _attestations.length;
+        _attestations.push(
+            AttestationRecord({
+                attestor: signer,
+                borrower: borrower,
+                issuedAt: issuedAt,
+                challenger: address(0),
+                challenged: false,
+                resolved: false,
+                fraudProven: false
+            })
+        );
+        emit AttestationRecorded(attestationId, signer, borrower);
         emit CashflowAttested(borrower, signer);
     }
 
@@ -285,6 +355,7 @@ contract SealedBureau is ZamaMultiChainConfig {
         returns (uint256 decisionId)
     {
         BorrowerState storage state = _requireBorrower(borrower);
+        if (_bonds[msg.sender] < MIN_LENDER_BOND) revert BondTooSmall(MIN_LENDER_BOND, _bonds[msg.sender]);
         _enforceCheckGate(msg.sender, borrower);
         euint64 requested = FHE.fromExternal(amount, proof);
 
@@ -336,9 +407,12 @@ contract SealedBureau is ZamaMultiChainConfig {
         euint64 transferred = token.confidentialTransferFrom(msg.sender, borrower, decision.approvedAmount);
 
         euint64 exposure = _exposureOrZero(borrower, msg.sender);
+        // Exposure is bound to the settlement transfer amount returned by
+        // the token, never to a number the lender chooses to report.
         _storeExposure(borrower, msg.sender, FHE.add(exposure, transferred));
         state.totalDebt = FHE.add(state.totalDebt, transferred);
         _recompute(borrower);
+        emit SettlementExposureRecorded(decisionId, msg.sender, borrower);
         emit DisbursementExecuted(decisionId, msg.sender, borrower);
     }
 
@@ -524,6 +598,130 @@ contract SealedBureau is ZamaMultiChainConfig {
 
     function getAuditorHealth(address borrower, address auditor) external view returns (ebool) {
         return _auditorViews[borrower][auditor].healthy;
+    }
+
+
+    // ------------------------------------------------------------------
+    // Bonds, disputes, and slashing
+    // ------------------------------------------------------------------
+
+    /// @notice Lock native bond. Attestors and lenders stake before their
+    /// attestations, checks, and disbursements count.
+    function stakeBond() external payable {
+        if (msg.value == 0) revert BondTooSmall(1, 0);
+        _bonds[msg.sender] += msg.value;
+        emit BondStaked(msg.sender, msg.value, _bonds[msg.sender]);
+    }
+
+    function withdrawBond(uint256 amount) external {
+        if (_openDisputes[msg.sender] != 0) revert BondLockedByDispute();
+        if (amount > _bonds[msg.sender]) revert InsufficientBond();
+        _bonds[msg.sender] -= amount;
+        _pay(msg.sender, amount);
+        emit BondWithdrawn(msg.sender, amount);
+    }
+
+    function bondOf(address account) external view returns (uint256) {
+        return _bonds[account];
+    }
+
+    function attestationCount() external view returns (uint256) {
+        return _attestations.length;
+    }
+
+    function getAttestation(uint256 attestationId)
+        external
+        view
+        returns (address attestor, address borrower, uint64 issuedAt, bool challenged, bool resolved, bool fraudProven)
+    {
+        if (attestationId >= _attestations.length) revert AttestationNotFound();
+        AttestationRecord storage record = _attestations[attestationId];
+        return (record.attestor, record.borrower, record.issuedAt, record.challenged, record.resolved, record.fraudProven);
+    }
+
+    /// @notice Challenge an attestation as false. The challenger locks the
+    /// challenge bond. An auditor can challenge from the derived band and
+    /// health view alone, without ever seeing raw cashflow.
+    function challengeAttestation(uint256 attestationId) external payable {
+        if (attestationId >= _attestations.length) revert AttestationNotFound();
+        if (msg.value < CHALLENGE_BOND) revert BondTooSmall(CHALLENGE_BOND, msg.value);
+        AttestationRecord storage record = _attestations[attestationId];
+        if (record.challenged) revert AlreadyChallenged();
+        if (block.timestamp > uint256(record.issuedAt) + CHALLENGE_WINDOW) revert ChallengeWindowClosed();
+        record.challenged = true;
+        record.challenger = msg.sender;
+        _openDisputes[record.attestor] += 1;
+        emit AttestationChallenged(attestationId, msg.sender);
+    }
+
+    /// @notice Resolve a challenged attestation. The owner acts as arbiter
+    /// of record for this deployment. Fraud proven slashes the whole
+    /// attestor bond, half to the challenger and half to the borrower,
+    /// returns the challenge bond, and deregisters the attestor. A failed
+    /// challenge pays its bond to the attestor.
+    function resolveAttestationChallenge(uint256 attestationId, bool fraudProven) external onlyOwner {
+        if (attestationId >= _attestations.length) revert AttestationNotFound();
+        AttestationRecord storage record = _attestations[attestationId];
+        if (!record.challenged || record.resolved) revert AlreadyResolved();
+        record.resolved = true;
+        record.fraudProven = fraudProven;
+        _openDisputes[record.attestor] -= 1;
+        uint256 slashed = 0;
+        if (fraudProven) {
+            slashed = _bonds[record.attestor];
+            _bonds[record.attestor] = 0;
+            _attestors[record.attestor] = false;
+            _pay(record.challenger, CHALLENGE_BOND + slashed / 2);
+            _pay(record.borrower, slashed - slashed / 2);
+        } else {
+            _pay(record.attestor, CHALLENGE_BOND);
+        }
+        emit AttestationChallengeResolved(attestationId, fraudProven, slashed);
+    }
+
+    /// @notice Dispute a lender for under reporting exposure settled
+    /// outside the bureau. Settlement through the bureau records exposure
+    /// automatically, so this path covers loans a lender tried to keep
+    /// off the bureau entirely.
+    function disputeLenderReport(address lender, address borrower) external payable returns (uint256 disputeId) {
+        if (!_lenders[lender]) revert NotLender();
+        _requireBorrower(borrower);
+        if (msg.value < CHALLENGE_BOND) revert BondTooSmall(CHALLENGE_BOND, msg.value);
+        disputeId = _lenderDisputes.length;
+        _lenderDisputes.push(
+            LenderDispute({lender: lender, borrower: borrower, challenger: msg.sender, resolved: false, fraudProven: false})
+        );
+        _openDisputes[lender] += 1;
+        emit LenderReportDisputed(disputeId, lender, borrower);
+    }
+
+    function resolveLenderDispute(uint256 disputeId, bool fraudProven) external onlyOwner {
+        if (disputeId >= _lenderDisputes.length) revert DisputeNotFound();
+        LenderDispute storage dispute = _lenderDisputes[disputeId];
+        if (dispute.resolved) revert AlreadyResolved();
+        dispute.resolved = true;
+        dispute.fraudProven = fraudProven;
+        _openDisputes[dispute.lender] -= 1;
+        uint256 slashed = 0;
+        if (fraudProven) {
+            slashed = _bonds[dispute.lender];
+            _bonds[dispute.lender] = 0;
+            _lenders[dispute.lender] = false;
+            _pay(dispute.challenger, CHALLENGE_BOND + slashed / 2);
+            _pay(dispute.borrower, slashed - slashed / 2);
+        } else {
+            _pay(dispute.lender, CHALLENGE_BOND);
+        }
+        emit LenderDisputeResolved(disputeId, fraudProven, slashed);
+    }
+
+    function _pay(address to, uint256 amount) internal {
+        if (amount == 0) return;
+        if (_paying) revert PaymentFailed();
+        _paying = true;
+        (bool ok,) = payable(to).call{value: amount}("");
+        _paying = false;
+        if (!ok) revert PaymentFailed();
     }
 
     // ------------------------------------------------------------------

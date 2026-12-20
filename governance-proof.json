@@ -1,0 +1,130 @@
+{
+  "officialToken": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "steps": [
+    {
+      "label": "fund borrower",
+      "tx": "0x54ed50813043f825f72fc248e5a75cc4d7c77de146b79190568371815a0df157",
+      "status": "success",
+      "gasUsed": "21000",
+      "block": "149522187"
+    },
+    {
+      "label": "fund attestor",
+      "tx": "0xafa500cd1ac27c2ebe458ba7bf3b1c833c32dbc7958fc432956340cbc12c502d",
+      "status": "success",
+      "gasUsed": "21000",
+      "block": "149522197"
+    },
+    {
+      "label": "mint 50000 USDCMock",
+      "tx": "0x927d01986e5d33e38dd1784d3eee270c60d8acc417ddb97f4bdf825edfc5fe18",
+      "status": "success",
+      "gasUsed": "52587",
+      "block": "149522219"
+    },
+    {
+      "label": "approve wrapper",
+      "tx": "0x2fbc0b462c67d41bbdf1d387e59f4b78cdbcaec57aef390a996bebc0e4409ec5",
+      "status": "success",
+      "gasUsed": "46904",
+      "block": "149522229"
+    },
+    {
+      "label": "wrap 50000 cUSDCMock",
+      "tx": "0xc99f482871e14266db0ef93f8cfa5e45121b5b7afefcc6b5cc21aa0ab6ec50ef",
+      "status": "success",
+      "gasUsed": "349572",
+      "block": "149522240"
+    },
+    {
+      "label": "registerLender owner",
+      "tx": "0xe2993604efbfb939172b55493e991fdae0307cc6d99c27981095fe7e5b67673c",
+      "status": "success",
+      "gasUsed": "45252",
+      "block": "149522256"
+    },
+    {
+      "label": "registerAttestor",
+      "tx": "0x4fac9bc2acd426ca902e41a57fde3b661088a545fed37715efc6706f92147e65",
+      "status": "success",
+      "gasUsed": "45327",
+      "block": "149522261"
+    },
+    {
+      "label": "lender stakeBond 0.01",
+      "tx": "0xf08303a19827913cc62de88605c0da1f6c32c6733bd0cf1c847ed80755a2e030",
+      "status": "success",
+      "gasUsed": "45465",
+      "block": "149522271"
+    },
+    {
+      "label": "attestor stakeBond 0.01",
+      "tx": "0x7ee04dbfa66897367edc42ec95f3b52fc72ac945e68d08042cdf1ca1891f60d2",
+      "status": "success",
+      "gasUsed": "45465",
+      "block": "149522283"
+    },
+    {
+      "label": "registerBorrower",
+      "tx": "0x692ccacecfaf85641924b6deb37af7da74e919a242f18e7d0317eff15ebeda8d",
+      "status": "success",
+      "gasUsed": "691724",
+      "block": "149522293"
+    },
+    {
+      "label": "lender setOperator",
+      "tx": "0x73ea9c0752caff0c7b6f30e2b0e5eca95089472c872ca3d014fbf5c37d3ade44",
+      "status": "success",
+      "gasUsed": "51210",
+      "block": "149522303"
+    },
+    {
+      "label": "bonded attestation 10000",
+      "tx": "0x26bc3894ece2c8a1fdd45fc331ab37cc278666472c08387aafcbc725c2da31d5",
+      "status": "success",
+      "gasUsed": "966098",
+      "block": "149522367"
+    },
+    {
+      "label": "requestCredit 20000",
+      "tx": "0xb9a2882abc94e7fb6567225755798e39260168a85f4dbe3f132aec5d095962ba",
+      "status": "success",
+      "gasUsed": "864772",
+      "block": "149522414"
+    },
+    {
+      "label": "settlement bound disbursement 20000",
+      "tx": "0xb987b7e6fad60d37f28454b505f488fa05a1f23198eef99947aba4da62307d80",
+      "status": "success",
+      "gasUsed": "1221756",
+      "block": "149522425"
+    },
+    {
+      "label": "challenge attestation",
+      "tx": "0x50fcf858bf33daf7b28c0eff432e229a9a3e5f9980812dea4228a14c77dfddcf",
+      "status": "success",
+      "gasUsed": "74377",
+      "block": "149522472"
+    },
+    {
+      "label": "resolve challenge fraud proven slash",
+      "tx": "0xf2adb6ccd7bda7214a521676e0c7bb41af00ae56015d9f2b09740b7446dc176f",
+      "status": "success",
+      "gasUsed": "88787",
+      "block": "149522478"
+    }
+  ],
+  "bureau": {
+    "address": "0x68c09f92cc54627ad1209ab54d28035fda292032",
+    "tx": "0x1a09a26c1cfe4cdc3f47435826957b5344ee2d3be27ce1ba609982d3c815039d",
+    "gasUsed": "3608374",
+    "block": "149522209"
+  },
+  "totalDebtMicro": "20000000000",
+  "attestorBondBefore": "10000000000000000",
+  "attestorBondAfter": "0",
+  "attestorRegisteredAfter": false,
+  "owner": "0xA0B37Cf9e0F4ed054cB1ead7065AABC7538A54b5",
+  "attestor": "0x18868aCC2e57784C719954138D429fe455ba9F76",
+  "borrower": "0xd39Eb075024E8eb6a16F81F1145E9FBB2DD7e338"
+}
