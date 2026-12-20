@@ -36,11 +36,19 @@ The product is built and checked against these criteria:
 
 - [x] Codebase link: https://github.com/andiPangeranm142/sealed-bureau
 - [x] App website link: https://sealed-bureau.pages.dev
-- [ ] X post
-- [ ] Video pitch, 3 minutes
-- [ ] X thread or article
+- [x] X post: https://x.com/aeronnnnnnn_/status/2133567484817248311
+- [x] Video pitch, 2 minutes 12 seconds: https://www.youtube.com/watch?v=3yDtS3NgngY
+- [x] X thread, starting at the X post above
 
-The codebase and app website links above are live and have been checked. The X post, video pitch, and X thread or article are not submitted yet. Each remaining item is added here only after it exists and has been checked live.
+All five links above are live and have been checked. The app runs on its own domain outside GitHub. GitHub holds the codebase only, as the submission form requires a repository link.
+
+## Submission status
+
+- The project was rebuilt on a fresh HackQuest account after the first account could not bind a reward wallet. The project page is https://www.hackquest.io/projects/SealedBureau-qJPCSy
+- Completeness score on the new account: 100, Info Complete, with every Submit Readiness item checked, including Wallet.
+- The reward wallet is connected through OKX and shows as 0xc31D...96F5. The address stayed in place after a page reload.
+- The submission form is filled for the Zama track only, with the codebase, app website, X post, and video pitch links above.
+- Final submission has not been sent yet. It waits for the builder to give the word, after a last check that every surface is safe, accurate, and clear.
 
 ## Phase checklist
 
@@ -53,17 +61,16 @@ Status is recorded as it stands. A box is checked only when the phase is actuall
 - [x] Brand. Name check, positioning, tagline, and voice are written in BRAND.md.
 - [x] UI direction. Sealed vault ledger: archive paper, wax seal red, brass, Fraunces display with Inter body, role tabs and ledger forms. Recorded in the frontend styles.
 - [x] Build. Contracts deployed on BSC testnet chain 97: SealedBureau `0x63dca947f287075f7c49453d953cfca205600337`, ConfidentialUSDT mock `0x73d818fec545720ffaebfc42327baac4519eb31f`. One full flow proven on testnet: attestation, limit and band decryption, approved check, disbursement, second lender exposure, declined check, anti probing cooldown rejection, repayment with total debt decrypted before and after, the same request approved after repayment, auditor derived view. The earlier deployment record, including its own repayment proof, is kept inside deployments.json. Evidence in `deployments.json`. Frontend built and connected to those addresses.
-- [ ] Polish. Not started. Polish begins only after the end to end flow works on BSC testnet.
+- [x] Polish. Judge Proof Room is the first tab of the live app. Without a wallet it reads the BSC testnet RPC live and checks six receipts: attestation, first approval, rival lender exposure, the declined double borrowing check, repayment, and the approval after repayment. A row passes only when the receipt status and gas match the deployment record exactly. The same tab carries the who can decrypt what table, the measured cost of one credit check, and a copyable lender starter for backend integration.
 - [x] README. Proof table filled with deployed addresses, transaction hashes, and test results checked against RPC receipts.
-- [ ] Pitch. Not started. No pitch script or deck exists yet.
-- [ ] Video. Not started. The 3 minute video pitch is recorded only after the live flow can be shown as it actually runs.
-- [ ] Rehearsal. Not started. A timed rehearsal of the judge path, from a fresh visit to a decrypted decision, is still to be done.
+- [x] Pitch. The X thread and the video pitch carry the pitch: credit checks without seeing the credit, proven on chain.
+- [x] Video. A 2 minute 12 second pitch video is public at https://www.youtube.com/watch?v=3yDtS3NgngY and shows the live app, the declined check, and the approval after repayment.
+- [ ] Rehearsal. A timed rehearsal of the judge path on a physical phone browser is still to be done. Decryption from a phone browser has not been confirmed by hand yet.
 
 ### Notes on phases that have not run yet
 
-- UI direction, polish, pitch, video, and rehearsal have not run. Nothing in this tracker should be read as claiming they have.
-- Build is partly proven by the spike and partly open. The spike proved the Zama path on chain 97. It did not prove the product contracts, the frontend, or the full four step flow.
-- README exists as a draft. Its placeholders are deliberate. Filling them requires a real deploy and real test output, checked after the fact.
+- Rehearsal on a physical phone is the one phase still open. Nothing in this tracker should be read as claiming it has run.
+- The spike proved the Zama path on chain 97. The product contracts, the frontend, and the full flow have since been proven on the same chain, as recorded in deployments.json and PRIVACY-EVIDENCE.md.
 
 ## One page product brief
 
@@ -92,17 +99,22 @@ Without encryption, this bureau either leaks commercially sensitive data or does
 
 ### What is proven so far
 
-- A technical spike ran on BSC testnet, chain 97, at contract 0x2e6e6c2ac0c4ca12dcb4d39dcb01be9bd45ac5de.
-- Relayer encryption took 24 to 32 seconds in that spike.
-- A band computed on ciphertext decrypted to the correct value.
-- The official Zama configuration is live on chain 97.
+- The product contracts are deployed on BSC testnet, chain 97: SealedBureau `0x63dca947f287075f7c49453d953cfca205600337` and the ConfidentialUSDT mock `0x73d818fec545720ffaebfc42327baac4519eb31f`.
+- One full flow ran on chain: signed cashflow attestation, an encrypted limit of 60,000, a first lender approval and disbursement of 20,000, a second lender exposure of 35,000, a further 10,000 request declined by the double borrowing shield, a repayment of 20,000, and the same request approved after repayment. Neither lender saw the other lender figure.
+- Anti probing is enforced on chain: at most three checks per lender and borrower each hour, one minute spacing, and whole 1,000 cUSDT buckets. A probe outside those rules was rejected on chain.
+- The auditor decrypted only derived handles, the band and a health signal, never an amount.
+- One credit check costs about 2.71 million HCU from the official operator price table. The measurement is written out in PRIVACY-EVIDENCE.md.
+- The Judge Proof Room in the live app rechecks six receipts against the testnet RPC on every visit, with no wallet needed.
+- The frontend wallet flow ran in a real browser with an injected provider: connect, faucet mint, and relayer decryption of an Approved decision with its band.
 - The frontend must use a Sepolia client for key verification. That dependency is part of the design and is stated plainly in ARCHITECTURE.md.
 
 ### What is not proven yet
 
-- The product contracts are not deployed. Their addresses, transaction hashes, and test results are placeholders in README.md until deploy.
-- The frontend is being built in parallel and has not yet been checked end to end against the product contracts.
 - No real lender, attestor, or borrower uses this yet. All demo data is synthetic and labelled as such.
+- A lender that under reports its exposure, and an attestor that states a false cashflow, are governance risks. Encryption protects the figures in use; it does not prove the figures were true when reported.
+- Addresses, timing, relationships, and check frequency stay public. A patient lender can still learn coarse headroom slowly, within the anti probing limits.
+- Decryption from a physical phone browser has not been confirmed by hand yet.
+- The token is a testnet mock. A production token, attestor governance, probing monitoring, and an independent audit are named mainnet gaps, stated in the app itself.
 
 ## Personas
 
