@@ -48,7 +48,7 @@ Facts below are checked facts from the spike, the mock test run, and one full pr
 | Anti probing gate, immediate varied amount check rejected on chain, public gate counters | Proven on testnet and in mock tests | `getCheckGate` counters in `deployments.json`; cooldown, window cap, and bucket granularity in `test/SealedBureau.ts` |
 | Contract tests | 10 passing, 0 failing, mock FHE | `npm test` in the project root |
 | App website | Live | https://sealed-bureau.pages.dev |
-| Judge proof room | Live in app | Proof tab re-reads six receipts, both contract code objects, and decision count from chain 97 RPC with no wallet |
+| Judge proof room | Live in app | Proof tab re-reads twelve receipts, both contract code objects, and decision count from chain 97 RPC with no wallet |
 
 ## Feature status
 
@@ -69,7 +69,7 @@ Status words mean exactly this: working means checked end to end, partial means 
 | Auditor band and health handles | Working | Auditor decrypted derived band 3 and health true on testnet, amount handles denied in mock tests |
 | Frontend with named encrypted and pending states | Working | Live at sealed-bureau.pages.dev with COOP and COEP headers. A browser harness against the live page connected a testnet wallet, read the lender role from chain, sent a faucet transaction, and decrypted an approved decision and band. Network transport in that harness was bridged through Node because the test VM browser cannot egress HTTPS directly, so decryption from a physical phone browser remains a separate manual check |
 | App website | Working | Live at https://sealed-bureau.pages.dev |
-| Judge proof room and lender starter | Working | Proof tab verifies nine recorded receipts live by status and exact gas, states the decryption boundary, counts the adversary view across 11 amount free events and the probing gate, and gives a copyable viem lender starter |
+| Judge proof room and lender starter | Working | Proof tab verifies twelve recorded receipts live by status and exact gas, states the decryption boundary, counts the adversary view across 18 amount free events and the probing gate, and gives a copyable viem lender starter |
 | Settlement in the official Zama ERC-7984 cUSDCMock | Proven on testnet | Parallel bureau `0x34b527b6070eaf5b2f153e216b0e9188cc2c90da` against official token `0xbD875FBC6048461f703691793049Da082CeF9e78`: wrap tx `0x7c4db4881591f84edcc4c6e9b9c60235fde3e6e5a89a3016b39fa0e2e2eefb8c`, disbursement of 20,000 tx `0xeca80668f8b044b038525ce4070c79417ca78ff1b49d557e1706d55a291b3d69` with borrower official balance decrypted as 20,000, repayment of 5,000 tx `0x33728fa07be875013cf1557b53fc8d5e0d089bfd396cb0751f0a79808345643e` with total debt decrypted as 15,000. Evidence in `official-settlement.json`, rerun with `node scripts/prove-official-settlement.mjs` |
 | X post and video pitch | Working | X post https://x.com/aeronnnnnnn_/status/2133567484817248311 and video https://www.youtube.com/watch?v=3yDtS3NgngY |
 

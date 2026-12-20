@@ -104,7 +104,7 @@ Without encryption, this bureau either leaks commercially sensitive data or does
 - Anti probing is enforced on chain: at most three checks per lender and borrower each hour, one minute spacing, and whole 1,000 cUSDT buckets. A probe outside those rules was rejected on chain.
 - The auditor decrypted only derived handles, the band and a health signal, never an amount.
 - One credit check costs about 2.71 million HCU from the official operator price table. The measurement is written out in PRIVACY-EVIDENCE.md.
-- The Judge Proof Room in the live app rechecks six receipts against the testnet RPC on every visit, with no wallet needed.
+- The Judge Proof Room in the live app rechecks twelve receipts against the testnet RPC on every visit, with no wallet needed.
 - The frontend wallet flow ran in a real browser with an injected provider: connect, faucet mint, and relayer decryption of an Approved decision with its band.
 - The frontend must use a Sepolia client for key verification. That dependency is part of the design and is stated plainly in ARCHITECTURE.md.
 
