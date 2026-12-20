@@ -3,7 +3,7 @@ pragma solidity ^0.8.27;
 
 import {FHE, ebool, euint8, euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
-import {ConfidentialUSDT} from "./ConfidentialUSDT.sol";
+import {IConfidentialSettlementToken} from "./IConfidentialSettlementToken.sol";
 
 /// @title SealedBureau
 /// @notice Confidential cross lender credit bureau. A borrower cashflow
@@ -52,7 +52,7 @@ contract SealedBureau is ZamaMultiChainConfig {
     /// decision. Probing resolution is one bucket, never one micro unit.
     uint64 public constant APPROVAL_BUCKET = 1_000_000_000;
 
-    ConfidentialUSDT public immutable token;
+    IConfidentialSettlementToken public immutable token;
     address public immutable owner;
 
     struct BorrowerState {
@@ -133,7 +133,7 @@ contract SealedBureau is ZamaMultiChainConfig {
 
     constructor(address tokenAddress) {
         if (tokenAddress == address(0)) revert ZeroAddress();
-        token = ConfidentialUSDT(tokenAddress);
+        token = IConfidentialSettlementToken(tokenAddress);
         owner = msg.sender;
     }
 

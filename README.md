@@ -69,7 +69,8 @@ Status words mean exactly this: working means checked end to end, partial means 
 | Auditor band and health handles | Working | Auditor decrypted derived band 3 and health true on testnet, amount handles denied in mock tests |
 | Frontend with named encrypted and pending states | Working | Live at sealed-bureau.pages.dev with COOP and COEP headers. A browser harness against the live page connected a testnet wallet, read the lender role from chain, sent a faucet transaction, and decrypted an approved decision and band. Network transport in that harness was bridged through Node because the test VM browser cannot egress HTTPS directly, so decryption from a physical phone browser remains a separate manual check |
 | App website | Working | Live at https://sealed-bureau.pages.dev |
-| Judge proof room and lender starter | Working | Proof tab verifies recorded receipts live by status and exact gas, states the decryption boundary, counts the adversary view across 11 amount free events and the probing gate, reads the official Zama ERC-7984 cUSDCMock code live, and gives a copyable viem lender starter |
+| Judge proof room and lender starter | Working | Proof tab verifies nine recorded receipts live by status and exact gas, states the decryption boundary, counts the adversary view across 11 amount free events and the probing gate, and gives a copyable viem lender starter |
+| Settlement in the official Zama ERC-7984 cUSDCMock | Proven on testnet | Parallel bureau `0x34b527b6070eaf5b2f153e216b0e9188cc2c90da` against official token `0xbD875FBC6048461f703691793049Da082CeF9e78`: wrap tx `0x7c4db4881591f84edcc4c6e9b9c60235fde3e6e5a89a3016b39fa0e2e2eefb8c`, disbursement of 20,000 tx `0xeca80668f8b044b038525ce4070c79417ca78ff1b49d557e1706d55a291b3d69` with borrower official balance decrypted as 20,000, repayment of 5,000 tx `0x33728fa07be875013cf1557b53fc8d5e0d089bfd396cb0751f0a79808345643e` with total debt decrypted as 15,000. Evidence in `official-settlement.json`, rerun with `node scripts/prove-official-settlement.mjs` |
 | X post and video pitch | Working | X post https://x.com/aeronnnnnnn_/status/2133567484817248311 and video https://www.youtube.com/watch?v=3yDtS3NgngY |
 
 ## Privacy and cost, measured
@@ -87,7 +88,7 @@ No event in either contract carries an amount, a band, or a decision outcome. Ev
 - Bands can still be probed slowly. The contract now caps checks at three per lender and borrower each hour, spaces them one minute apart, and decides in whole 1,000 cUSDT buckets, so fine amount variations cannot move a decision and a probing run is rejected on chain. A patient lender can still learn coarse headroom over many hours. The gate makes probing slow and attributable, it does not make it impossible.
 - The relayer wait is real. Encryption took 24 to 32 seconds in the spike, and decryption is also asynchronous. The interface names the waiting state instead of pretending the check is instant.
 - The frontend depends on a Sepolia client for key verification, while the contracts run on BSC testnet, chain 97. If that verification path fails, the frontend cannot complete the encrypted flow even when the contracts are healthy.
-- The token is a mock. ConfidentialUSDT is a testnet mock in the style of ERC-7984, with encrypted euint64 balances and operator approval. No real funds move, and no real borrower data is used anywhere in the demo.
+- The recorded demo bureau settles in a local mock, ConfidentialUSDT, so its receipts stay stable. Settlement itself is proven in the official Zama ERC-7984 cUSDCMock through a parallel bureau, because the bureau talks to its token through the ERC-7984 confidentialTransferFrom interface only. No real funds move, and no real borrower data is used anywhere in the demo.
 
 ## Judging highlights
 
@@ -99,7 +100,7 @@ Each official criterion, and where the product answers it.
 | Confidentiality design | Amounts stay ciphertext, lenders receive a decision and band instead of exact borrower figures, grants are narrow because they are persistent, the auditor sees derived handles only, and the public edges, addresses and timing, are named. Measured HCU cost, ACL grants, event leakage, and gas side channels are in PRIVACY-EVIDENCE.md. Full design account in ARCHITECTURE.md. |
 | Functionality end to end on BSC testnet | One full product flow ran on chain 97 against the deployed contracts: attest, decrypt limit and band, approved check, disburse, second lender exposure, declined check, anti probing rejection, repayment with decrypted total debt before and after, the same request approved after repayment, auditor derived view. Transaction hashes are in the proof table above and in `deployments.json`. |
 | UX for encrypted state | The interface names encrypting, pending, encrypted, and decrypted states, and shows the relayer wait as a wait with a reason. Copy for hero, buttons, empty states, and errors is set in BRAND.md. |
-| Mainnet readiness | Named gaps rather than promises: a production token integration in place of the mock, attestor governance beyond a single registered attestor, probing monitoring beyond the on chain gate, removal or replacement of the Sepolia key verification dependency, and a security review of the contracts and grant policy before any real funds or real data. |
+| Mainnet readiness | Named gaps rather than promises: pointing settlement at a production confidential token through the proven ERC-7984 interface, attestor governance beyond a single registered attestor, probing monitoring beyond the on chain gate, removal or replacement of the Sepolia key verification dependency, and a security review of the contracts and grant policy before any real funds or real data. |
 
 ## Run locally
 
@@ -131,7 +132,7 @@ zama-credit-bureau/
   PRIVACY-EVIDENCE.md HCU counts, ACL evidence, event leakage audit, gas side channels
   EVOLUTION.md       Winner pattern, strict score estimate, proof room rationale, remaining holes
   README.md          This file: problem, solution, proof, feature status, limits, judging map
-  contracts/         SealedBureau and ConfidentialUSDT mock contracts
+  contracts/         SealedBureau, its ERC-7984 settlement interface, and the ConfidentialUSDT mock
   test/              Contract tests
   frontend/          Web app for attesting, reporting, checking, disbursing, and repaying
 ```

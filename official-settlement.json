@@ -1,0 +1,103 @@
+{
+  "officialToken": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "underlying": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+  "steps": [
+    {
+      "label": "mint 100000 USDCMock to lender",
+      "tx": "0x287d565432e966829ea2ea343fa1993ec6f879a2cc5d7178ba16427276e4f411",
+      "status": "success",
+      "gasUsed": "52587",
+      "block": "149485028"
+    },
+    {
+      "label": "approve wrapper 100000",
+      "tx": "0x32990b0f7f7048ed44bb35dd7e02cf002fada4805f79642f31b24488d42bfa8a",
+      "status": "success",
+      "gasUsed": "46904",
+      "block": "149485038"
+    },
+    {
+      "label": "wrap 100000 into cUSDCMock",
+      "tx": "0x7c4db4881591f84edcc4c6e9b9c60235fde3e6e5a89a3016b39fa0e2e2eefb8c",
+      "status": "success",
+      "gasUsed": "374973",
+      "block": "149485048"
+    },
+    {
+      "label": "registerLender owner",
+      "tx": "0x7e839e03c4f09554c9e3e3f8a6c2205da211825d6de7ab1a2710e824ec3e9aab",
+      "status": "success",
+      "gasUsed": "45431",
+      "block": "149485058"
+    },
+    {
+      "label": "registerAttestor owner",
+      "tx": "0x3c9369bdb20e6ab8911fbbe8274c0611663b60e2b979658c40e1024835e18b69",
+      "status": "success",
+      "gasUsed": "45454",
+      "block": "149485070"
+    },
+    {
+      "label": "registerBorrower",
+      "tx": "0x32f7f4d87f9ce30e3fd00c1353ec704f928b2a8910c11dba05897fc67659272c",
+      "status": "success",
+      "gasUsed": "705901",
+      "block": "149485079"
+    },
+    {
+      "label": "lender setOperator bureau (official token)",
+      "tx": "0x389983eeb4fd79bf2ad4569d015389b9ec5a366bfd98321559a44f1f0e9357f2",
+      "status": "success",
+      "gasUsed": "51210",
+      "block": "149485090"
+    },
+    {
+      "label": "borrower setOperator bureau (official token)",
+      "tx": "0x0c59f4737f0337fd4c4f34db33432ed4ed27dd356ca88ee5802a188c20ae5db7",
+      "status": "success",
+      "gasUsed": "51210",
+      "block": "149485100"
+    },
+    {
+      "label": "submitCashflowAttestation 10000",
+      "tx": "0x99fc03a3dbbf0c0d0b247fc9de5904e66c8934669cc9a115c33d4a711372457f",
+      "status": "success",
+      "gasUsed": "914370",
+      "block": "149485211"
+    },
+    {
+      "label": "requestCredit 20000",
+      "tx": "0xa2996e5bb051131c96770c19fd933e2eab3f50417ee7f1930459a8a2385cc25b",
+      "status": "success",
+      "gasUsed": "879914",
+      "block": "149485332"
+    },
+    {
+      "label": "executeDisbursement 0 (official cUSDCMock)",
+      "tx": "0xeca80668f8b044b038525ce4070c79417ca78ff1b49d557e1706d55a291b3d69",
+      "status": "success",
+      "gasUsed": "1269382",
+      "block": "149485356"
+    },
+    {
+      "label": "repay 5000 (official cUSDCMock)",
+      "tx": "0x33728fa07be875013cf1557b53fc8d5e0d089bfd396cb0751f0a79808345643e",
+      "status": "success",
+      "gasUsed": "1481345",
+      "block": "149485479"
+    }
+  ],
+  "bureau": {
+    "address": "0x34b527b6070eaf5b2f153e216b0e9188cc2c90da",
+    "tx": "0xfd861336a59c815e31379867a1d7989d2a6a086390d4c29095f5b18ff3717ac4",
+    "gasUsed": "4705355",
+    "block": "149485018"
+  },
+  "borrowerLimit": "60000000000",
+  "decisionApproved": "true",
+  "borrowerOfficialBalanceMicro": "20000000000",
+  "totalDebtAfterRepayMicro": "15000000000",
+  "borrowerOfficialBalanceAfterRepayMicro": "15000000000",
+  "owner": "0xA0B37Cf9e0F4ed054cB1ead7065AABC7538A54b5",
+  "borrower": "0xd39Eb075024E8eb6a16F81F1145E9FBB2DD7e338"
+}

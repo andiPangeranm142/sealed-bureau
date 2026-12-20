@@ -14,7 +14,7 @@ The pattern is not a feature list. It is a familiar workflow, a confidentiality 
 
 The app now opens on a Proof tab. With no wallet connected, it reads BNB Chain testnet RPC live and verifies six recorded receipts by status and exact gas: attestation, first approval, rival exposure, double borrowing decline, repayment, and approval after repayment. It also reads both contract code objects and the public decision count. A row passes only when the chain answer matches the deployment record.
 
-The same tab states the decryption boundary as a table, repeats the measured HCU cost and the public edges, gives lenders a copyable viem starter, and names the mainnet readiness gaps without theatre. An adversary view section counts the leakage surface: 11 contract events, zero carrying an amount, band, or verdict, plus the probing cost imposed by the bucket and rate gate. It also reads the official Zama ERC-7984 cUSDCMock code object live from chain 97 and names settlement in that token as the production step, while the demo still settles in a local mock.
+The same tab states the decryption boundary as a table, repeats the measured HCU cost and the public edges, gives lenders a copyable viem starter, and names the mainnet readiness gaps without theatre. An adversary view section counts the leakage surface: 11 contract events, zero carrying an amount, band, or verdict, plus the probing cost imposed by the bucket and rate gate. It also carries official settlement receipts: the bureau now talks to its token through the ERC-7984 confidentialTransferFrom interface only, and a parallel bureau at 0x34b527b6070eaf5b2f153e216b0e9188cc2c90da settles in the official Zama cUSDCMock on chain 97, with wrap, a 20,000 disbursement, and a 5,000 repayment proven and decrypted balances matching (official-settlement.json). The recorded demo bureau keeps its local mock so its six receipts stay untouched.
 
 This follows the winner pattern legally. No rival project was copied. The mechanism stays ours: cross lender aggregate debt, attested cashflow, bucketed anti probing checks, and a verdict plus band as the only lender output. What changed is judge path and distribution surface: proof in one click, integration in minutes.
 
@@ -28,7 +28,7 @@ These are builder estimates against the five official criteria, not jury scores.
 | Confidentiality design | 7.5 | 8.0 | ACL table, event audit, HCU accounting, and anti probing already existed. The boundary is now inspectable in the app itself. Under reporting remains governance, not proof. |
 | Functionality | 8.0 | 8.5 | Full testnet flow was proven. The proof room now re-verifies receipts and contract code live for any visitor. |
 | UX | 6.5 | 7.5 | Role panels existed but asked for a wallet first. Judges now land on proof with no wallet, then enter lender, borrower, auditor, or attestor flows. |
-| Mainnet readiness | 5.5 | 6.5 | Tests, docs, measured cost, and a lender starter help. Mock token, single attestor governance, Sepolia key verification dependency, and no independent audit still cap this score. |
+| Mainnet readiness | 5.5 | 6.5 | Tests, docs, measured cost, and a lender starter help. Production token still ahead, single attestor governance, Sepolia key verification dependency, and no independent audit still cap this score. |
 
 Estimated total moves from 35.5 of 50 to 38.5 of 50. That is a stronger entry, not a promised placement. The field was 23 Zama projects at teardown and can grow until the deadline.
 

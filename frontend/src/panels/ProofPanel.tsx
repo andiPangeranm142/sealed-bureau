@@ -47,6 +47,24 @@ const RECEIPTS: Receipt[] = [
     hash: '0xa557364e2fbebd4beaf2c5caecb3afb192ca82c89f400ef22696378441d5add8',
     expectedGas: 845871,
   },
+  {
+    label: 'Official token wrapped',
+    claim: 'Lender wrapped 100,000 USDCMock into the official Zama ERC-7984 cUSDCMock wrapper on chain 97.',
+    hash: '0x7c4db4881591f84edcc4c6e9b9c60235fde3e6e5a89a3016b39fa0e2e2eefb8c',
+    expectedGas: 374973,
+  },
+  {
+    label: 'Disbursement in official cUSDCMock',
+    claim: 'A parallel bureau settling in the official token disbursed 20,000. Borrower official balance decrypted as 20,000.',
+    hash: '0xeca80668f8b044b038525ce4070c79417ca78ff1b49d557e1706d55a291b3d69',
+    expectedGas: 1269382,
+  },
+  {
+    label: 'Repayment in official cUSDCMock',
+    claim: '5,000 repaid in the official token. Total debt and borrower official balance both decrypted as 15,000.',
+    hash: '0x33728fa07be875013cf1557b53fc8d5e0d089bfd396cb0751f0a79808345643e',
+    expectedGas: 1481345,
+  },
 ];
 
 type CheckState =
@@ -159,7 +177,7 @@ export function ProofPanel() {
           <div>
             <h3>Verify the double borrowing shield live</h3>
             <p>
-              One click re-reads six receipts, both contract code objects, and the public decision
+              One click re-reads nine receipts, both contract code objects, and the public decision
               count from {RPC_URL}. A row passes only when the receipt succeeded and its gas
               matches the deployment record exactly.
             </p>
@@ -278,11 +296,12 @@ export function ProofPanel() {
           learn coarse headroom over hours. The gate makes that slow, coarse, and attributable
           to a registered lender identity, which is the honest boundary of the design.
           {state.status === 'done' && (
-            <> Production token path, checked live: the official Zama ERC-7984 cUSDCMock on
+            <> Official settlement, checked live: the official Zama ERC-7984 cUSDCMock on
             chain 97 carries {state.officialTokenCodeBytes.toLocaleString()} bytes of code at
-            0xbD875FBC6048461f703691793049Da082CeF9e78. The demo settles in a local mock today.
-            Swapping settlement to the official confidential token is a named mainnet step, not
-            a claim made here.</>
+            0xbD875FBC6048461f703691793049Da082CeF9e78. A parallel bureau at
+            0x34b527b6070eaf5b2f153e216b0e9188cc2c90da settles in that token: wrap, disbursement,
+            and repayment receipts are rows 7 to 9 above, with decrypted balances matching.
+            The recorded demo bureau keeps its local mock so its six receipts stay untouched.</>
           )}
         </p>
       </section>
@@ -309,8 +328,8 @@ export function ProofPanel() {
           </a>
         </div>
         <p className="proof-note">
-          Mainnet readiness, without theatre: replace the mock token with a production
-          confidential token, govern attestor admission beyond one registered attestor, monitor
+          Mainnet readiness, without theatre: point settlement at a production confidential token through the same
+          ERC-7984 interface proven here, govern attestor admission beyond one registered attestor, monitor
           probing beyond the onchain gate, remove the Sepolia key verification dependency when
           BNB Chain support lands, and complete an independent security review before real funds.
         </p>
