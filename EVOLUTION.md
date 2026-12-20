@@ -28,15 +28,15 @@ These are builder estimates against the five official criteria, not jury scores.
 | Confidentiality design | 7.5 | 8.0 | ACL table, event audit, HCU accounting, and anti probing already existed. The boundary is now inspectable in the app itself. Under reporting remains governance, not proof. |
 | Functionality | 8.0 | 8.5 | Full testnet flow was proven. The proof room now re-verifies receipts and contract code live for any visitor. |
 | UX | 6.5 | 7.5 | Role panels existed but asked for a wallet first. Judges now land on proof with no wallet, then enter lender, borrower, auditor, or attestor flows. |
-| Mainnet readiness | 5.5 | 6.5 | Tests, docs, measured cost, and a lender starter help. Production token still ahead, single attestor governance, Sepolia key verification dependency, and no independent audit still cap this score. |
+| Mainnet readiness | 5.5 | 7.0 | Tests, docs, measured cost, a lender starter, and settlement proven in the official Zama ERC-7984 cUSDCMock through a parallel bureau. A production token, single attestor governance, Sepolia key verification dependency, and no independent audit still cap this score. |
 
-Estimated total moves from 35.5 of 50 to 38.5 of 50. That is a stronger entry, not a promised placement. The field was 23 Zama projects at teardown and can grow until the deadline.
+Estimated total moves from 35.5 of 50 to 39.0 of 50. That is a stronger entry, not a promised placement. The field was 23 Zama projects at teardown and can grow until the deadline.
 
 ## Remaining holes
 
 - Lender under reporting and attestor truth are accountable governance problems, not cryptographic proof.
 - Addresses, timing, relationships, and check frequency are public.
 - A patient lender can probe coarse headroom slowly. The gate makes it slow and attributable.
-- No real lender pilot, no production token, no independent security review.
+- No real lender pilot, no production token yet (official testnet token settlement is proven), no independent security review.
 - Decryption from a physical phone browser still needs a manual check.
 - Final HackQuest submission and reward wallet connection remain separate steps.
