@@ -61,7 +61,7 @@ Status is recorded as it stands. A box is checked only when the phase is actuall
 - [x] Brand. Name check, positioning, tagline, and voice are written in BRAND.md.
 - [x] UI direction. Sealed vault ledger: archive paper, wax seal red, brass, Fraunces display with Inter body, role tabs and ledger forms. Recorded in the frontend styles.
 - [x] Build. Contracts deployed on BSC testnet chain 97: SealedBureau `0x63dca947f287075f7c49453d953cfca205600337`, ConfidentialUSDT mock `0x73d818fec545720ffaebfc42327baac4519eb31f`. One full flow proven on testnet: attestation, limit and band decryption, approved check, disbursement, second lender exposure, declined check, anti probing cooldown rejection, repayment with total debt decrypted before and after, the same request approved after repayment, auditor derived view. The earlier deployment record, including its own repayment proof, is kept inside deployments.json. Evidence in `deployments.json`. Frontend built and connected to those addresses.
-- [x] Polish. Judge Proof Room is the first tab of the live app. Without a wallet it reads the BSC testnet RPC live and checks twelve receipts: attestation, first approval, rival lender exposure, the declined double borrowing check, repayment, the approval after repayment, and official token wrap, disbursement, and repayment. A row passes only when the receipt status and gas match the deployment record exactly. The same tab carries the who can decrypt what table, the measured cost of one credit check, an adversary view counting 18 amount free events and the probing cost, official settlement receipts in the Zama ERC-7984 cUSDCMock (wrap, disbursement, repayment through a parallel bureau at 0x34b527b6070eaf5b2f153e216b0e9188cc2c90da, evidence in official-settlement.json), and a copyable lender starter for backend integration.
+- [x] Polish. Judge Proof Room is the first tab of the live app. Without a wallet it reads the BSC testnet RPC live and checks twelve receipts: attestation, first approval, rival lender exposure, the declined double borrowing check, repayment, the approval after repayment, official token wrap, disbursement, and repayment, then attestor bond, settlement bound exposure, and false attestation slashing. A row passes only when the receipt status and gas match the deployment record exactly. The same tab carries the who can decrypt what table, the measured cost of one credit check, an adversary view counting 19 bureau events, none carrying a credit amount, band, or verdict, with bond and slash amounts public by design and the probing cost, official settlement receipts in the Zama ERC-7984 cUSDCMock (wrap, disbursement, repayment through a parallel bureau at 0x34b527b6070eaf5b2f153e216b0e9188cc2c90da, evidence in official-settlement.json), and a copyable lender starter for backend integration.
 - [x] README. Proof table filled with deployed addresses, transaction hashes, and test results checked against RPC receipts.
 - [x] Pitch. The X thread and the video pitch carry the pitch: credit checks without seeing the credit, proven on chain.
 - [x] Video. A 2 minute 12 second pitch video is public at https://www.youtube.com/watch?v=3yDtS3NgngY and shows the live app, the declined check, and the approval after repayment.
@@ -88,7 +88,7 @@ The lender learns enough to decide: approved or not, and how full the borrower's
 
 ### How it works, in brief
 
-1. An attestor signs an attestation over a borrower's encrypted monthly cashflow. The contract derives an encrypted global limit of six times that cashflow.
+1. Attestors and lenders lock a 0.01 tBNB bond before attestations and credit checks count. An attestor signs an attestation over a borrower's encrypted monthly cashflow. The contract derives an encrypted global limit of six times that cashflow.
 2. Each lender reports its exposure to the borrower as ciphertext. Reporting again replaces that lender's previous figure, so the aggregate stays current without double counting.
 3. A lender requests a credit check for a proposed amount. The contract computes the decision and the utilization band on ciphertext and grants decryption of those two derived handles to the requesting lender only.
 4. If approved, disbursement moves mock confidential USDT to the borrower and records the new exposure. Repayment reduces the borrower's encrypted debt.
@@ -104,6 +104,7 @@ Without encryption, this bureau either leaks commercially sensitive data or does
 - Anti probing is enforced on chain: at most three checks per lender and borrower each hour, one minute spacing, and whole 1,000 cUSDT buckets. A probe outside those rules was rejected on chain.
 - The auditor decrypted only derived handles, the band and a health signal, never an amount.
 - One credit check costs about 2.71 million HCU from the official operator price table. The measurement is written out in PRIVACY-EVIDENCE.md.
+- Bonded governance is proven on a parallel bureau at 0x68c09f92cc54627ad1209ab54d28035fda292032: slashable attestor and lender bonds, exposure recorded from the official cUSDCMock settlement transfer itself, and a challenged false attestation slashed to zero with the attestor deregistered on chain. Evidence is in governance-proof.json.
 - The Judge Proof Room in the live app rechecks twelve receipts against the testnet RPC on every visit, with no wallet needed.
 - The frontend wallet flow ran in a real browser with an injected provider: connect, faucet mint, and relayer decryption of an Approved decision with its band.
 - The frontend must use a Sepolia client for key verification. That dependency is part of the design and is stated plainly in ARCHITECTURE.md.
@@ -111,10 +112,10 @@ Without encryption, this bureau either leaks commercially sensitive data or does
 ### What is not proven yet
 
 - No real lender, attestor, or borrower uses this yet. All demo data is synthetic and labelled as such.
-- A lender that under reports its exposure, and an attestor that states a false cashflow, are governance risks. Encryption protects the figures in use; it does not prove the figures were true when reported.
+- False attestation and lender under reporting now carry slashable bond cost, and settlement bound exposure removes voluntary reporting from disbursement. Fraud judgment still rests with the arbiter of record, and loans settled entirely outside the bureau can be disputed but not prevented.
 - Addresses, timing, relationships, and check frequency stay public. A patient lender can still learn coarse headroom slowly, within the anti probing limits.
 - Decryption from a physical phone browser has not been confirmed by hand yet.
-- The recorded demo bureau settles in a local mock for stable receipts, and settlement in the official Zama ERC-7984 cUSDCMock is proven through a parallel bureau. A production token, attestor governance, probing monitoring, and an independent audit are named mainnet gaps, stated in the app itself.
+- The recorded demo bureau settles in a local mock for stable receipts, and settlement in the official Zama ERC-7984 cUSDCMock is proven through a parallel bureau. A production token, arbiter decentralisation, a real lender pilot, probing monitoring, and an independent audit are named mainnet gaps, stated in the app itself.
 
 ## Personas
 
@@ -137,5 +138,3 @@ A party trusted to state a borrower's monthly cashflow, for example from bank or
 ### Auditor persona
 
 A reviewer who needs to confirm the bureau behaves as claimed without becoming a new leak. The auditor receives only derived handles, the band and a health signal, never the underlying amounts. The auditor checks that decisions follow the limit policy, not what any borrower owes.
-
-Bonded governance is proven on a parallel bureau at 0x68c09f92cc54627ad1209ab54d28035fda292032 (governance-proof.json). Attestors and lenders lock a 0.01 tBNB bond before attestations and credit checks count, unbonded attestations revert, and disbursement exposure is recorded from the official cUSDCMock settlement transfer itself rather than a voluntary lender report. A challenged attestation resolved as fraud proven slashed the attestor bond to zero and deregistered the attestor on chain (tx 0xf2adb6ccd7bda7214a521676e0c7bb41af00ae56015d9f2b09740b7446dc176f). Lender under reporting disputes slash the same way. The arbiter of record resolves disputes in this deployment, so fraud judgment remains a governed decision while the economic cost is enforced by the contract. An auditor can open a challenge from the derived band and health view alone.

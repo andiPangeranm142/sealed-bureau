@@ -125,7 +125,7 @@ Notes on the table:
 - Fully homomorphic encryption protects a value while it is used. It does not check whether the value was true when it was encrypted.
 - A borrower could encrypt a cashflow figure that does not match reality, and the arithmetic would still run correctly on the false figure.
 - That is why cashflow enters through a signed attestation. A registered attestor signs over the encrypted cashflow handle and is accountable for the figure. The signature binds the attestor to that handle, and the nonce blocks replay, but the truth of the underlying cashflow rests on the attestor, not on the cryptography.
-- The same point applies to lender reported exposure. The bureau aggregates what lenders report. A lender that under reports its exposure weakens the shared check. Registration, accountability, and audit of behaviour are the mitigations available at this layer, and they are governance controls, not cryptographic ones.
+- The same point applies to lender reported exposure, so reporting carries slashable economic cost. Attestors and lenders lock a 0.01 tBNB bond before attestations and credit checks count, disbursement exposure is recorded from the official cUSDCMock settlement transfer itself, and proven false attestation or lender under reporting slashes the bond and can deregister the attestor. This is proven on the parallel governance bureau 0x68c09f92cc54627ad1209ab54d28035fda292032 in governance-proof.json. Fraud judgment still rests with the arbiter of record, and loans settled entirely outside the bureau can be disputed but not prevented.
 
 ### Access control is persistent
 
@@ -152,7 +152,7 @@ Notes on the table:
 
 ### Mock token limits
 
-- ConfidentialUSDT is a mock for testnet demonstration. It proves encrypted balance movement alongside the bureau. It is not a production stablecoin integration, and no real cUSDT or real funds are involved in the MVP.
+- ConfidentialUSDT is a mock for testnet demonstration. It proves encrypted balance movement alongside the bureau. It is not a production stablecoin integration, and no real cUSDT or real funds are involved in the MVP. Settlement and bonded governance are separately proven against the official Zama ERC-7984 cUSDCMock through parallel bureaus.
 
 ## Proven ground this architecture stands on
 

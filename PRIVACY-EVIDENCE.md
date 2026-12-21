@@ -85,7 +85,7 @@ Notes that keep the table honest:
 
 ## Events and public state: the leakage audit
 
-Every event in both contracts was checked field by field. SealedBureau emits eleven events: `LenderRegistered`, `AttestorRegistered`, `BorrowerRegistered`, `CashflowAttested`, `ExposureReported`, `RepaymentReported`, `CreditRequested`, `DisbursementExecuted`, `Repaid`, `AuditorGranted`, and `AuditorViewRefreshed`. Their fields are addresses and, for the two decision events, a decision id. No event carries an amount, a band, a decision outcome, or a ciphertext handle. ConfidentialUSDT emits `FaucetClaimed` (address only), `ConfidentialTransfer` (from and to addresses only), and `OperatorSet` (holder, operator, and a plaintext expiry timestamp). No transfer amount appears in any log.
+Every event in both contracts was checked field by field. SealedBureau defines 19 events: the 11 registry, attestation, exposure, decision, repayment, and auditor events, plus `BondStaked`, `BondWithdrawn`, `AttestationRecorded`, `AttestationChallenged`, `AttestationChallengeResolved`, `LenderReportDisputed`, `LenderDisputeResolved`, and `SettlementExposureRecorded`. No event carries a credit amount, a band, a decision outcome, or a ciphertext handle. Bond and slash amounts are plaintext by design, because the economic penalty must be publicly auditable. ConfidentialUSDT emits `FaucetClaimed` (address only), `ConfidentialTransfer` (from and to addresses only), and `OperatorSet` (holder, operator, and a plaintext expiry timestamp). No transfer amount appears in any log.
 
 What a public observer can still learn, stated without softening:
 
@@ -109,7 +109,7 @@ Relayer latency is a timing fact, not a leak: encryption took 24 to 32 seconds i
 ## Limits that remain, unchanged
 
 - A patient lender can still probe coarse headroom over many hours. The gate allows three checks per lender and borrower each hour, spaced one minute apart, decided in whole 1,000 cUSDT buckets. That makes probing slow and attributable; it does not make it impossible.
-- A lender that under reports its exposure weakens the shared check. Registration and attributable identity are governance mitigations, not cryptographic proof. The same holds for the attestor: encryption protects the cashflow figure while it is used, and the signed attestation makes the attestor accountable, but neither proves the figure was true.
+- False attestation and lender under reporting carry slashable bond cost, and disbursement exposure is recorded from the settlement transfer itself, proven in governance-proof.json. Encryption still does not prove a figure was true when reported, fraud judgment rests with the arbiter of record, and loans settled entirely outside the bureau can be disputed but not prevented.
 - Addresses, timing, relationships, check frequency, and decision execution are public, as detailed above.
 - The token is a testnet mock. No real funds and no real borrower data are involved anywhere in the demo.
 
