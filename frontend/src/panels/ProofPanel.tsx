@@ -278,8 +278,9 @@ export function ProofPanel() {
         <p className="proof-note">
           Measured cost: one credit check is about 2.71 million HCU. The anti probing bucket
           division costs 715,000 HCU on purpose, so fine amount changes cannot move a verdict.
-          No contract event carries an amount, a band, or an outcome. Addresses, timing, and
-          check frequency remain public. This protects figures, not footsteps.
+          No contract event carries a credit amount, a band, or a credit verdict. Addresses,
+          timing, public bond amounts, dispute outcomes, and check frequency remain public.
+          This protects credit figures, not footsteps.
         </p>
       </section>
 
@@ -290,9 +291,10 @@ export function ProofPanel() {
             <h3>Adversary view, measured</h3>
             <p>
               What a rival lender or a chain watcher actually learns, counted instead of asserted.
-              The bureau contract defines 18 events. Zero of them carry an amount, a band, or a
-              verdict. Every event field is an address or a decision id, so the public record
-              shows who acted and when, never how much.
+              The bureau contract defines 19 events. Zero of them carry a credit amount, a band,
+              or a credit verdict. Event fields are addresses, ids, public bond amounts, and
+              dispute outcomes, so the public record shows who acted and when, never how much
+              credit moved.
             </p>
           </div>
         </div>
