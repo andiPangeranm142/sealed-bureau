@@ -37,7 +37,7 @@ The product is built and checked against these criteria:
 - [x] Codebase link: https://github.com/andiPangeranm142/sealed-bureau
 - [x] App website link: https://sealed-bureau.pages.dev
 - [x] X post: https://x.com/aeronnnnnnn_/status/2133567484817248311
-- [x] Video pitch, 2 minutes 12 seconds: https://www.youtube.com/watch?v=3yDtS3NgngY
+- [x] Video pitch, 1 minute 47 seconds: https://www.youtube.com/watch?v=8gRrlDSPBiI
 - [x] X thread, starting at the X post above
 
 All five links above are live and have been checked. The app runs on its own domain outside GitHub. GitHub holds the codebase only, as the submission form requires a repository link.
@@ -64,7 +64,7 @@ Status is recorded as it stands. A box is checked only when the phase is actuall
 - [x] Polish. Judge Proof Room is the first tab of the live app. Without a wallet it reads the BSC testnet RPC live and checks twelve receipts: attestation, first approval, rival lender exposure, the declined double borrowing check, repayment, the approval after repayment, official token wrap, disbursement, and repayment, then attestor bond, settlement bound exposure, and false attestation slashing. A row passes only when the receipt status and gas match the deployment record exactly. The same tab carries the who can decrypt what table, the measured cost of one credit check, an adversary view counting 19 bureau events, none carrying a credit amount, band, or verdict, with bond and slash amounts public by design and the probing cost, official settlement receipts in the Zama ERC-7984 cUSDCMock (wrap, disbursement, repayment through a parallel bureau at 0x34b527b6070eaf5b2f153e216b0e9188cc2c90da, evidence in official-settlement.json), and a copyable lender starter for backend integration.
 - [x] README. Proof table filled with deployed addresses, transaction hashes, and test results checked against RPC receipts.
 - [x] Pitch. The X thread and the video pitch carry the pitch: credit checks without seeing the credit, proven on chain.
-- [x] Video. A 2 minute 12 second pitch video is public at https://www.youtube.com/watch?v=3yDtS3NgngY and shows the live app, the declined check, and the approval after repayment.
+- [x] Video. A 1 minute 47 second pitch video is public at https://www.youtube.com/watch?v=8gRrlDSPBiI and shows the double borrowing shield, the Judge Proof Room with twelve receipts, settlement in the official cUSDCMock, bonded governance with slashing, honest limits, and the live app.
 - [ ] Rehearsal. A timed rehearsal of the judge path on a physical phone browser is still to be done. Decryption from a phone browser has not been confirmed by hand yet.
 
 ### Notes on phases that have not run yet
