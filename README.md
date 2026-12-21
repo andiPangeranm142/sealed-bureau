@@ -49,6 +49,7 @@ Facts below are checked facts from the spike, the mock test run, and one full pr
 | Contract tests | 10 passing, 0 failing, mock FHE | `npm test` in the project root |
 | App website | Live | https://sealed-bureau.pages.dev |
 | Judge proof room | Live in app | Proof tab re-reads twelve receipts, both contract code objects, and decision count from chain 97 RPC with no wallet |
+| Sealed archive walk | Live in app | Scrolling walks through the archive: sealed doors open room by room for Proof, Lender, Borrower, Auditor and Attestor, each ending in the working panel. Zama yellow and black carry the identity, the wax seal marks stamps. A hamburger menu reaches every room, the demo video and the documentation |
 
 ## Feature status
 

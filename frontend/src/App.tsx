@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Address } from 'viem';
 import { bureauAbi, tokenAbi } from './abi';
 import {
@@ -22,6 +22,7 @@ import {
 } from './lib/wallet';
 import { Seal } from './components/Seal';
 import { Hero } from './components/Hero';
+import { VaultWalk } from './components/VaultWalk';
 import { AttestorPanel } from './panels/AttestorPanel';
 import { AuditorPanel } from './panels/AuditorPanel';
 import { BorrowerPanel } from './panels/BorrowerPanel';
@@ -49,6 +50,24 @@ export default function App() {
   const [roles, setRoles] = useState<BureauContext['roles']>(null);
   const [decisionCount, setDecisionCount] = useState<string | null>(null);
   const [tokenLabel, setTokenLabel] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const panelRef = useRef<HTMLElement | null>(null);
+
+  const enterRole = useCallback((role: RoleTab) => {
+    setTab(role);
+    setMenuOpen(false);
+    requestAnimationFrame(() => {
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [menuOpen]);
 
   const onTestnet = chainId === CHAIN_ID;
 
@@ -205,15 +224,55 @@ export default function App() {
             </button>
           )}
           {account && <span className="account-chip mono">{shortAddress(account)}</span>}
+          <button
+            type="button"
+            className={menuOpen ? 'menu-btn menu-btn-open' : 'menu-btn'}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span /><span /><span />
+          </button>
         </div>
       </header>
+      {menuOpen && (
+        <>
+          <div className="menu-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+          <nav className="menu-drawer" aria-label="Bureau menu">
+            <button type="button" className="menu-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button>
+            <p className="vault-door-label">SealedBureau</p>
+            <h2>Rooms of the archive</h2>
+            <p className="vault-door-label">Enter a room</p>
+            <ul className="menu-list">
+              {TABS.map((entry) => (
+                <li key={entry.id}>
+                  <button
+                    type="button"
+                    className={tab === entry.id ? 'menu-item menu-item-active' : 'menu-item'}
+                    onClick={() => enterRole(entry.id)}
+                  >
+                    <strong>{entry.label === 'Proof' ? 'Proof Room' : entry.label}</strong>
+                    <small>{entry.line}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="vault-door-label">Beyond the archive</p>
+            <ul className="menu-list">
+              <li><a className="menu-item" href="https://www.youtube.com/watch?v=8gRrlDSPBiI" target="_blank" rel="noreferrer" style={{display:'block',textDecoration:'none'}}><strong>Demo video</strong><small>Watch the sealed flow in under two minutes.</small></a></li>
+              <li><a className="menu-item" href="https://github.com/andiPangeranm142/sealed-bureau" target="_blank" rel="noreferrer" style={{display:'block',textDecoration:'none'}}><strong>Documentation and code</strong><small>Contracts, proof files and the full write-up.</small></a></li>
+            </ul>
+          </nav>
+        </>
+      )}
       {walletError && (
         <p className="wallet-error" role="alert">
           {walletError}
         </p>
       )}
 
-      <Hero onProof={() => setTab('proof')} onLender={() => setTab('lender')} />
+      <Hero onProof={() => enterRole('proof')} onLender={() => enterRole('lender')} />
+      <VaultWalk onEnter={enterRole} />
       {!provider && (
         <p className="intro-note">
           No injected wallet was found in this browser. The Proof tab below still verifies
@@ -248,7 +307,7 @@ export default function App() {
         <p className="role-line-tab">{TABS.find((entry) => entry.id === tab)?.line}</p>
       </nav>
 
-      <main key={tab} className="panel-wrap">
+      <main key={tab} className="panel-wrap" ref={panelRef}>
         {tab === 'proof' && <ProofPanel />}
         {tab === 'lender' && <LenderPanel ctx={ctx} />}
         {tab === 'borrower' && <BorrowerPanel ctx={ctx} />}
