@@ -119,7 +119,7 @@ button:disabled{cursor:not-allowed}
 .role-tab:active{transform:scale(.96)}
 .role-tab-active{background:var(--paper);color:var(--seal-deep);box-shadow:inset 0 -4px 0 var(--seal)}
 .role-line-tab{margin-top:9px;color:var(--muted);font-size:.94rem;font-style:italic;font-family:var(--font-display);text-align:center}
-.panel-wrap{animation:panel-in .45s var(--ease-out) both}
+.panel-wrap{animation:panel-in .45s var(--ease-out) both;scroll-margin-top:128px}
 @keyframes panel-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* Panels and ledger sections */
