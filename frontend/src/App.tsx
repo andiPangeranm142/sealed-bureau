@@ -21,6 +21,7 @@ import {
   switchToTestnet,
 } from './lib/wallet';
 import { Seal } from './components/Seal';
+import { Hero } from './components/Hero';
 import { AttestorPanel } from './panels/AttestorPanel';
 import { AuditorPanel } from './panels/AuditorPanel';
 import { BorrowerPanel } from './panels/BorrowerPanel';
@@ -212,34 +213,22 @@ export default function App() {
         </p>
       )}
 
-      <section className="intro">
-        <h1>
-          Lenders share the risk picture.
-          <br />
-          Nobody shares the numbers.
-        </h1>
-        <p>
-          Each lender files exposure as ciphertext. The bureau adds up a borrower&apos;s debt
-          across every lender, works out a risk band and a remaining limit, and answers new
-          credit requests with a verdict, all without decrypting a single amount. What a lender
-          learns is whether to lend, never what the borrower already owes elsewhere.
+      <Hero onProof={() => setTab('proof')} onLender={() => setTab('lender')} />
+      {!provider && (
+        <p className="intro-note">
+          No injected wallet was found in this browser. The Proof tab below still verifies
+          the sealed flow live with no wallet. For lender, borrower, auditor, and attestor
+          actions, open this page in a browser with a wallet extension, or inside a wallet
+          app, then connect on BNB Chain testnet.
         </p>
-        {!provider && (
-          <p className="intro-note">
-            No injected wallet was found in this browser. The Proof tab below still verifies
-            the sealed flow live with no wallet. For lender, borrower, auditor, and attestor
-            actions, open this page in a browser with a wallet extension, or inside a wallet
-            app, then connect on BNB Chain testnet.
-          </p>
-        )}
-        {!contractsConfigured && (
-          <p className="intro-note">
-            Contracts are not configured yet. Once the bureau and token are deployed on BNB Chain
-            testnet and their addresses are set in the configuration, every action on this page
-            goes live against them.
-          </p>
-        )}
-      </section>
+      )}
+      {!contractsConfigured && (
+        <p className="intro-note">
+          Contracts are not configured yet. Once the bureau and token are deployed on BNB Chain
+          testnet and their addresses are set in the configuration, every action on this page
+          goes live against them.
+        </p>
+      )}
 
       <nav className="role-tabs" aria-label="Choose your role">
         <div className="role-tab-row" role="tablist" aria-label="Roles">
@@ -259,7 +248,7 @@ export default function App() {
         <p className="role-line-tab">{TABS.find((entry) => entry.id === tab)?.line}</p>
       </nav>
 
-      <main>
+      <main key={tab} className="panel-wrap">
         {tab === 'proof' && <ProofPanel />}
         {tab === 'lender' && <LenderPanel ctx={ctx} />}
         {tab === 'borrower' && <BorrowerPanel ctx={ctx} />}
