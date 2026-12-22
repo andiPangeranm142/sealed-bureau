@@ -65,7 +65,7 @@ export function BorrowerPanel({ ctx }: { ctx: BureauContext }) {
         report,
       );
       report.note(
-        'Registered. Lenders can now report sealed exposure against this address, and the bureau keeps your totals under encryption.',
+        'Registered.',
       );
       ctx.refreshRoles();
     });
@@ -113,9 +113,7 @@ export function BorrowerPanel({ ctx }: { ctx: BureauContext }) {
             result.value === null ? 'nothing recorded yet' : entry.format(result.value as bigint),
         });
       }
-      report.note(
-        'Decrypted for this wallet only. Lenders still see a band and a verdict, never these figures.',
-      );
+      report.note('Decrypted for this wallet only.');
     });
   }
 
@@ -150,7 +148,7 @@ export function BorrowerPanel({ ctx }: { ctx: BureauContext }) {
         report,
       );
       report.note(
-        `Repayment to ${shortAddress(lender)} settled in sealed cUSDT. Your total debt and remaining limit move under encryption; read your record again to see the new figures.`,
+        `Repayment to ${shortAddress(lender)} settled. Read your record for new figures.`,
       );
     });
   }
@@ -179,7 +177,7 @@ export function BorrowerPanel({ ctx }: { ctx: BureauContext }) {
         report,
       );
       report.note(
-        `${shortAddress(auditorAddress)} can now refresh and decrypt your band and health check. Your amounts, debt and limits stay sealed.`,
+        `${shortAddress(auditorAddress)} can now decrypt your band and health check.`,
       );
     });
   }
@@ -198,12 +196,10 @@ export function BorrowerPanel({ ctx }: { ctx: BureauContext }) {
                 : 'not registered yet'}
         </strong>
       </p>
+      <BlockedNote reason={blocked} />
 
       <section className="ledger-section" aria-label="Register as borrower">
-        <SectionTitle index="01" title="Register">
-          One transaction opens your sealed file. Registration itself is public; everything
-          filed inside it is encrypted.
-        </SectionTitle>
+        <SectionTitle index="01" title="Register">Registration is public.</SectionTitle>
         <div className="action-row">
           <button
             type="button"
@@ -218,15 +214,12 @@ export function BorrowerPanel({ ctx }: { ctx: BureauContext }) {
                 : 'Register as borrower'}
           </button>
         </div>
-        <BlockedNote reason={blocked} />
-        <OperationPanel operation={registerOp} slowNote="Waiting on the wallet and the testnet. This step does not use the encryption relayer." />
+        <OperationPanel operation={registerOp} slowNote="Waiting on the wallet and the testnet." />
       </section>
 
       <section className="ledger-section" aria-label="Your sealed record">
         <SectionTitle index="02" title="Your sealed record">
-          The bureau holds your total debt across every lender, your limit and your band as
-          ciphertext. Only this wallet can open them. The first read asks for one permit
-          signature; later reads reuse it.
+          First read needs one permit signature.
         </SectionTitle>
         <SealedRow label="Risk band" handle={band.handle} plaintext={band.plaintext} />
         <SealedRow label="Global limit" handle={limit.handle} plaintext={limit.plaintext} />
@@ -243,15 +236,11 @@ export function BorrowerPanel({ ctx }: { ctx: BureauContext }) {
             {readOp.running ? 'Opening the seal…' : 'Decrypt my record'}
           </button>
         </div>
-        <BlockedNote reason={blocked} />
         <OperationPanel operation={readOp} />
       </section>
 
       <section className="ledger-section" aria-label="Repay a lender">
-        <SectionTitle index="03" title="Repay a lender">
-          Repayment moves sealed cUSDT through the bureau and lowers your sealed total debt in
-          the same step. Grant operator rights first so the bureau can move the funds.
-        </SectionTitle>
+<SectionTitle index="03" title="Repay a lender" />
         <OperatorBlock ctx={ctx} purpose="repayment" />
         <LedgerField label="Lender address">
           <AddressInput
@@ -262,7 +251,7 @@ export function BorrowerPanel({ ctx }: { ctx: BureauContext }) {
             label="Lender address"
           />
         </LedgerField>
-        <LedgerField label="Repayment amount" hint="Encrypted before it leaves this page." error={repayError}>
+        <LedgerField label="Repayment amount" error={repayError}>
           <AmountInput
             value={repayAmount}
             onChange={setRepayAmount}
@@ -280,15 +269,11 @@ export function BorrowerPanel({ ctx }: { ctx: BureauContext }) {
             {repayOp.running ? 'Sealing…' : 'Seal and repay'}
           </button>
         </div>
-        <BlockedNote reason={blocked} />
         <OperationPanel operation={repayOp} />
       </section>
 
       <section className="ledger-section" aria-label="Grant an auditor">
-        <SectionTitle index="04" title="Grant an auditor">
-          An auditor you name can decrypt your band and health check, and nothing else. Amounts,
-          debt and limits are never part of the grant.
-        </SectionTitle>
+        <SectionTitle index="04" title="Grant an auditor">Band and health only.</SectionTitle>
         <LedgerField label="Auditor address" error={auditorError}>
           <AddressInput
             value={auditor}
@@ -308,8 +293,7 @@ export function BorrowerPanel({ ctx }: { ctx: BureauContext }) {
             {grantOp.running ? 'Granting…' : 'Grant auditor access'}
           </button>
         </div>
-        <BlockedNote reason={blocked} />
-        <OperationPanel operation={grantOp} slowNote="Waiting on the wallet and the testnet. This step does not use the encryption relayer." />
+        <OperationPanel operation={grantOp} slowNote="Waiting on the wallet and the testnet." />
       </section>
 
       <TokenBlock ctx={ctx} index="05" />

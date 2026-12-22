@@ -153,7 +153,7 @@ export function OperationPanel({
       {state.status === 'running' && (
         <p className="op-hint">
           {slowNote ??
-            'Encryption and decryption pass through the Zama relayer and can take tens of seconds. Keep this page open.'}
+            'Zama relayer can take tens of seconds. Keep this page open.'}
         </p>
       )}
 
@@ -163,7 +163,7 @@ export function OperationPanel({
           <a href={explorerTxUrl(state.txHash)} target="_blank" rel="noreferrer">
             {state.txHash.slice(0, 10)}…{state.txHash.slice(-6)}
           </a>{' '}
-          on the testnet explorer
+
         </p>
       )}
 

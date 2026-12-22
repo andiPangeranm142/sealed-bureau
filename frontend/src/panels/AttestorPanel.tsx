@@ -88,7 +88,7 @@ export function AttestorPanel({ ctx }: { ctx: BureauContext }) {
         report,
       );
       report.note(
-        `Cashflow attestation for ${shortAddress(borrowerAddress)} filed. The figure itself never appeared in plaintext, in this page's traffic or on chain.`,
+        `Cashflow attestation for ${shortAddress(borrowerAddress)} filed.`,
       );
     });
   }
@@ -110,13 +110,10 @@ export function AttestorPanel({ ctx }: { ctx: BureauContext }) {
           <> Attestations from this address will revert until the bureau registers it.</>
         )}
       </p>
+      <BlockedNote reason={blocked} />
 
       <section className="ledger-section" aria-label="File a cashflow attestation">
-        <SectionTitle index="01" title="Attest monthly cashflow">
-          The cashflow is encrypted in this page, bound to the borrower and this bureau by your
-          signature, and filed as ciphertext. The bureau can size a limit from it without
-          reading it, and the borrower cannot inflate it after the fact.
-        </SectionTitle>
+<SectionTitle index="01" title="Attest monthly cashflow" />
         <LedgerField label="Borrower address">
           <AddressInput
             value={borrower}
@@ -148,7 +145,6 @@ export function AttestorPanel({ ctx }: { ctx: BureauContext }) {
             {op.running ? 'Sealing and signing…' : 'Seal, sign and file attestation'}
           </button>
         </div>
-        <BlockedNote reason={blocked} />
         <OperationPanel operation={op} />
       </section>
     </div>

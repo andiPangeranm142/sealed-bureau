@@ -4,7 +4,6 @@ import { BUREAU_ADDRESS, TOKEN_ADDRESS } from '../config';
 import { writeAndConfirm } from '../lib/actions';
 import type { BureauContext } from '../lib/context';
 import { publicClient } from '../lib/chain';
-import { BlockedNote } from '../components/fields';
 import { OperationPanel, useOperation } from '../components/operation';
 
 const OPERATOR_DAYS = 30;
@@ -55,7 +54,7 @@ export function OperatorBlock({ ctx, purpose }: { ctx: BureauContext; purpose: s
         report,
       );
       report.note(
-        `The bureau can now move your cUSDT for ${purpose}, for the next ${OPERATOR_DAYS} days. Amounts stay encrypted.`,
+        `Operator rights granted for ${purpose}, ${OPERATOR_DAYS} days.`,
       );
       await refresh();
     });
@@ -89,8 +88,7 @@ export function OperatorBlock({ ctx, purpose }: { ctx: BureauContext; purpose: s
           Recheck
         </button>
       </div>
-      <BlockedNote reason={blocked} />
-      <OperationPanel operation={op} slowNote="Waiting on the wallet and the testnet. This step does not use the encryption relayer." />
+      <OperationPanel operation={op} slowNote="Waiting on the wallet and the testnet." />
     </div>
   );
 }

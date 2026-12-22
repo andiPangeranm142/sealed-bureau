@@ -89,8 +89,8 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
       );
       report.note(
         reportKind === 'exposure'
-          ? `Exposure for ${shortAddress(borrower)} recorded under encryption. Other lenders see only the borrower's band move, never this amount.`
-          : `Repayment for ${shortAddress(borrower)} recorded under encryption. The bureau lowers the sealed total debt.`,
+          ? `Exposure for ${shortAddress(borrower)} recorded.`
+          : `Repayment for ${shortAddress(borrower)} recorded.`,
       );
     });
   }
@@ -147,8 +147,8 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
     if (approved.value !== null) {
       report.note(
         approved.value
-          ? 'Verdict decrypted: approved. Disburse from the section below once operator rights are granted.'
-          : 'Verdict decrypted: declined. The sealed limit does not cover this request.',
+          ? 'Verdict: approved. Disburse below.'
+          : 'Verdict: declined.',
       );
     }
   }
@@ -196,7 +196,7 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
         view.borrower.toLowerCase() !== borrower.toLowerCase()
       ) {
         report.note(
-          'Heads up: the newest decision on chain names a different lender or borrower, so another request may have landed in between. Load your decision by its ID below to be sure.',
+          'Newest decision names a different lender or borrower. Load yours by ID below.',
         );
         return;
       }
@@ -238,7 +238,7 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
             }
           : prev,
       );
-      report.note('Requested amount decrypted for this wallet. It stays sealed for everyone else.');
+      report.note('Requested amount decrypted for this wallet.');
     });
   }
 
@@ -267,7 +267,7 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
         report,
       );
       report.note(
-        'Disbursement executed. The cUSDT moved as ciphertext; the amount does not appear on chain.',
+        'Disbursement executed.',
       );
       const view = await loadDecision(BigInt(raw), report);
       await decryptDecisionFields(view, report);
@@ -291,12 +291,10 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
           <> Reporting and credit requests will revert until the bureau registers this address.</>
         )}
       </p>
+      <BlockedNote reason={blocked} />
 
       <section className="ledger-section" aria-label="Report exposure or repayment">
-        <SectionTitle index="01" title="Report to the bureau">
-          Your book stays yours. The amount is encrypted in this page and the bureau adds it
-          to the borrower&apos;s sealed total across every lender.
-        </SectionTitle>
+<SectionTitle index="01" title="Report to the bureau" />
         <div className="segmented" role="group" aria-label="Report kind">
           <button
             type="button"
@@ -315,7 +313,7 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
             Repayment received
           </button>
         </div>
-        <LedgerField label="Borrower address" hint="The wallet that owes, or owed, this amount.">
+        <LedgerField label="Borrower address">
           <AddressInput
             value={reportBorrower}
             onChange={setReportBorrower}
@@ -326,7 +324,6 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
         </LedgerField>
         <LedgerField
           label={reportKind === 'exposure' ? 'Exposure amount' : 'Repayment amount'}
-          hint="Encrypted before it leaves this page."
           error={reportError}
         >
           <AmountInput
@@ -346,16 +343,11 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
             {reportOp.running ? 'Sealing…' : reportKind === 'exposure' ? 'Seal and report exposure' : 'Seal and report repayment'}
           </button>
         </div>
-        <BlockedNote reason={blocked} />
         <OperationPanel operation={reportOp} />
       </section>
 
       <section className="ledger-section" aria-label="Request a credit decision">
-        <SectionTitle index="02" title="Request a credit decision">
-          Ask before you lend. The bureau compares the sealed request against the borrower&apos;s
-          sealed remaining limit and answers with a verdict and a band snapshot. You never see
-          the debt behind it.
-        </SectionTitle>
+<SectionTitle index="02" title="Request a credit decision" />
         <LedgerField label="Borrower address">
           <AddressInput
             value={creditBorrower}
@@ -365,7 +357,7 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
             label="Borrower address for credit request"
           />
         </LedgerField>
-        <LedgerField label="Requested amount" hint="Encrypted before it leaves this page. Decisions run in whole 1,000 cUSDT buckets, at most three checks per lender and borrower each hour, spaced one minute apart." error={creditError}>
+        <LedgerField label="Requested amount" hint="Whole 1,000 cUSDT buckets. Max 3 checks per lender and borrower each hour, 1 minute apart." error={creditError}>
           <AmountInput
             value={creditAmount}
             onChange={setCreditAmount}
@@ -383,7 +375,6 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
             {creditOp.running ? 'Asking the bureau…' : 'Seal and request decision'}
           </button>
         </div>
-        <BlockedNote reason={blocked} />
         <OperationPanel operation={creditOp} />
 
         {decision && (
@@ -415,10 +406,7 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
       </section>
 
       <section className="ledger-section" aria-label="Disburse an approved decision">
-        <SectionTitle index="03" title="Disburse">
-          Funds move from your sealed cUSDT balance to the borrower, executed by the bureau.
-          Grant operator rights first, or the transfer cannot run.
-        </SectionTitle>
+<SectionTitle index="03" title="Disburse" />
         <OperatorBlock ctx={ctx} purpose="disbursement" />
         <LedgerField label="Decision ID" hint="From the decision card above, or load any past decision.">
           <input
@@ -451,8 +439,7 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
             {decisionOp.running ? 'Reading…' : 'Load decision and decrypt verdict'}
           </button>
         </div>
-        <BlockedNote reason={blocked} />
-        <OperationPanel operation={disburseOp} slowNote="Waiting on the wallet and the testnet. The transfer itself is ciphertext arithmetic on chain." />
+        <OperationPanel operation={disburseOp} slowNote="Waiting on the wallet and the testnet." />
         <OperationPanel operation={decisionOp} />
       </section>
 

@@ -5,7 +5,7 @@ import { readAndDecrypt, writeAndConfirm } from '../lib/actions';
 import type { BureauContext } from '../lib/context';
 import { publicClient } from '../lib/chain';
 import { formatMicro, parseUsdtToMicro } from '../lib/format';
-import { AmountInput, BlockedNote, LedgerField, SealedRow, SectionTitle } from '../components/fields';
+import { AmountInput, LedgerField, SealedRow, SectionTitle } from '../components/fields';
 import { OperationPanel, useOperation } from '../components/operation';
 
 /**
@@ -41,7 +41,7 @@ export function TokenBlock({ ctx, index }: { ctx: BureauContext; index: string }
         report,
       );
       report.note(
-        `${formatMicro(parsed.micro)} cUSDT minted to your wallet as an encrypted balance. The amount is not visible on chain.`,
+        `${formatMicro(parsed.micro)} cUSDT minted.`,
       );
       setBalance(null);
     });
@@ -63,19 +63,18 @@ export function TokenBlock({ ctx, index }: { ctx: BureauContext; index: string }
       const result = await readAndDecrypt(handle, TOKEN_ADDRESS, account, walletClient, report);
       if (result.empty || result.value === null) {
         setBalance('0 cUSDT (nothing minted yet)');
-        report.note('No balance is recorded for this wallet yet. The faucet above mints mock cUSDT.');
+        report.note('No balance recorded yet.');
         return;
       }
       setBalance(`${formatMicro(result.value as bigint)} cUSDT`);
-      report.note('Decrypted locally for this wallet only. The chain still holds ciphertext.');
+      report.note('Decrypted for this wallet only.');
     });
   }
 
   return (
     <section className="ledger-section" aria-label="Mock cUSDT">
       <SectionTitle index={index} title="Mock cUSDT">
-        Test funds with encrypted balances. The faucet amount is a plain number in the
-        transaction; the resulting balance is sealed.
+        Faucet amount is public; balance is sealed.
       </SectionTitle>
 
       <LedgerField label="Faucet amount" error={amountError}>
@@ -99,9 +98,8 @@ export function TokenBlock({ ctx, index }: { ctx: BureauContext; index: string }
           {balanceOp.running ? 'Decrypting…' : 'Decrypt my balance'}
         </button>
       </div>
-      <BlockedNote reason={blocked} />
       <SealedRow label="Your cUSDT balance" handle={balanceHandle} plaintext={balance} />
-      <OperationPanel operation={faucetOp} slowNote="Waiting on the wallet and the testnet. This step does not use the encryption relayer." />
+      <OperationPanel operation={faucetOp} slowNote="Waiting on the wallet and the testnet." />
       <OperationPanel operation={balanceOp} />
     </section>
   );

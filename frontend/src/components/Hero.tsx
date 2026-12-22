@@ -29,9 +29,8 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
           <span className="hero-title-sealed">the credit.</span>
         </h1>
         <p className="hero-lede">
-          A borrower can look safe to every lender and be stretched across all of them.
-          SealedBureau checks one shared limit on ciphertext and returns only a verdict
-          and a band. No lender sees another lender&apos;s book.
+          One shared limit, checked on ciphertext. Lenders get a verdict and a band,
+          never another lender&apos;s book.
         </p>
         <div className="hero-actions">
           <button type="button" className="btn btn-seal" onClick={onLender}>
@@ -44,41 +43,22 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
         <Seal size={150} className="hero-seal" />
       </div>
 
-      <div className="ticker" aria-hidden="true">
-        <div className="ticker-track">
-          {[0, 1].map((copy) => (
-            <span key={copy} className="ticker-copy">
-              19 events · 0 credit amounts · 0 bands · 0 verdicts in public logs · probing
-              capped at 3 checks an hour · settlement in official cUSDCMock · false
-              attestation slashes the bond ·
-            </span>
-          ))}
-        </div>
-      </div>
-
       <div className="verdict-machine">
         <div className="vm-head">
-          <h2>The proven scenario, in your hands</h2>
-          <p>
-            Real figures from the live proof. The lenders never saw them. Move the request
-            and watch the bureau answer from sealed numbers alone.
-          </p>
+          <h2>The proven scenario</h2>
         </div>
         <div className="vm-envelopes" aria-hidden="true">
           <div className="envelope">
-            <span>Lender one filed</span>
+            <span>Lender one</span>
             <strong>••••••</strong>
-            <em>sealed exposure</em>
           </div>
           <div className="envelope">
-            <span>Lender two filed</span>
+            <span>Lender two</span>
             <strong>••••••</strong>
-            <em>sealed exposure</em>
           </div>
           <div className="envelope envelope-bureau">
-            <span>Bureau computed</span>
+            <span>Sealed total debt</span>
             <strong>••••••</strong>
-            <em>sealed total debt</em>
           </div>
         </div>
         <div className="vm-bar" aria-hidden="true">
@@ -118,14 +98,13 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
             </span>
             <p>
               {approved
-                ? 'Sealed total plus this request stays inside the sealed limit.'
-                : 'Sealed total plus this request crosses the sealed limit. On chain, this exact 10,000 request was declined.'}
+                ? 'Inside the sealed limit.'
+                : 'Over the sealed limit. On chain, this 10,000 request was declined.'}
             </p>
           </div>
         </div>
         <p className="vm-note">
-          Headroom used: {Math.round(fill)}% of the sealed limit. Amounts shown here are the
-          published proof figures; on chain every one of them is ciphertext.
+          Headroom used: {Math.round(fill)}%. Published proof figures; on chain, ciphertext.
         </p>
       </div>
     </section>

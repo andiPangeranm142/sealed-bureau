@@ -31,7 +31,7 @@ const RECEIPTS: Receipt[] = [
   },
   {
     label: 'Double borrowing declined',
-    claim: 'A further 10,000 request was declined on ciphertext. Neither lender saw the other exposure.',
+    claim: 'A further 10,000 request was declined on ciphertext.',
     hash: '0x74988f77896f32cd864d9157bf21feba56d2e61b59787a73a258dbdefef80061',
     expectedGas: 862814,
   },
@@ -73,7 +73,7 @@ const RECEIPTS: Receipt[] = [
   },
   {
     label: 'Settlement bound exposure',
-    claim: 'Disbursement of 20,000 in official cUSDCMock recorded exposure from the transfer itself, not a voluntary lender report. Total debt decrypted as 20,000.',
+    claim: '20,000 disbursement recorded exposure from the transfer itself. Total debt decrypted as 20,000.',
     hash: '0xb987b7e6fad60d37f28454b505f488fa05a1f23198eef99947aba4da62307d80',
     expectedGas: 1221756,
   },
@@ -184,21 +184,15 @@ export function ProofPanel() {
   return (
     <div className="panel proof-panel">
       <p className="role-line">
-        <strong>Judge proof room.</strong> No wallet, no trust in this page. Every row below is
-        read live from BNB Chain testnet RPC and matched against the recorded gas. Amounts stay
-        sealed. The receipts prove the flow ran.
+        <strong>Judge proof room.</strong> Read live from chain 97. No wallet needed.
       </p>
 
       <section className="ledger-section" aria-label="Live proof verification">
         <div className="section-head">
           <span className="section-index">01</span>
           <div>
-            <h3>Verify the double borrowing shield live</h3>
-            <p>
-              One click re-reads twelve receipts, both contract code objects, and the public decision
-              count from {RPC_URL}. A row passes only when the receipt succeeded and its gas
-              matches the deployment record exactly.
-            </p>
+            <h3>12 receipts</h3>
+            <p>Pass: successful receipt, exact recorded gas. Source: {RPC_URL}</p>
           </div>
         </div>
 
@@ -258,7 +252,6 @@ export function ProofPanel() {
           <span className="section-index">02</span>
           <div>
             <h3>Who can decrypt what</h3>
-            <p>The boundary is narrow because grants persist per handle. This is the product, stated plainly.</p>
           </div>
         </div>
         <div className="proof-table-wrap">
@@ -276,11 +269,9 @@ export function ProofPanel() {
           </table>
         </div>
         <p className="proof-note">
-          Measured cost: one credit check is about 2.71 million HCU. The anti probing bucket
-          division costs 715,000 HCU on purpose, so fine amount changes cannot move a verdict.
-          No contract event carries a credit amount, a band, or a credit verdict. Addresses,
-          timing, public bond amounts, dispute outcomes, and check frequency remain public.
-          This protects credit figures, not footsteps.
+          One credit check: about 2.71 million HCU (anti-probing bucket division: 715,000
+          HCU). No event carries an amount, band or verdict. Addresses, timing, bond
+          amounts, dispute outcomes and check frequency stay public.
         </p>
       </section>
 
@@ -288,14 +279,8 @@ export function ProofPanel() {
         <div className="section-head">
           <span className="section-index">03</span>
           <div>
-            <h3>Adversary view, measured</h3>
-            <p>
-              What a rival lender or a chain watcher actually learns, counted instead of asserted.
-              The bureau contract defines 19 events. Zero of them carry a credit amount, a band,
-              or a credit verdict. Event fields are addresses, ids, public bond amounts, and
-              dispute outcomes, so the public record shows who acted and when, never how much
-              credit moved.
-            </p>
+            <h3>Adversary view</h3>
+            <p>19 events. Zero carry a credit amount, band or verdict.</p>
           </div>
         </div>
         <div className="proof-table-wrap">
@@ -312,21 +297,15 @@ export function ProofPanel() {
           </table>
         </div>
         <p className="proof-note">
-          Probing is not impossible and this page does not claim it is. A patient lender can
-          learn coarse headroom over hours. The gate makes that slow, coarse, and attributable
-          to a registered lender identity, which is the honest boundary of the design.
+          Probing stays possible: coarse headroom over hours, slow and attributable to a
+          registered lender.
           {state.status === 'done' && (
-            <> Official settlement, checked live: the official Zama ERC-7984 cUSDCMock on
-            chain 97 carries {state.officialTokenCodeBytes.toLocaleString()} bytes of code at
-            0xbD875FBC6048461f703691793049Da082CeF9e78. A parallel bureau at
-            0x34b527b6070eaf5b2f153e216b0e9188cc2c90da settles in that token: wrap, disbursement,
-            and repayment receipts are rows 7 to 9 above, with decrypted balances matching.
-            Bonded governance runs on a parallel bureau at
-            0x68c09f92cc54627ad1209ab54d28035fda292032: attestor and lender bonds, settlement
-            bound exposure, and a slashed false attestation are rows 10 to 12 above. The arbiter
-            of record resolves disputes in this deployment, so fraud judgment stays a governed
-            decision while the economic cost is enforced by the contract.
-            The recorded demo bureau keeps its local mock so its six receipts stay untouched.</>
+            <> Official cUSDCMock (ERC-7984, {state.officialTokenCodeBytes.toLocaleString()}{' '}
+            bytes): 0xbD875FBC6048461f703691793049Da082CeF9e78. Settlement bureau:
+            0x34b527b6070eaf5b2f153e216b0e9188cc2c90da (rows 7-9). Governance bureau:
+            0x68c09f92cc54627ad1209ab54d28035fda292032 (rows 10-12). The arbiter of record
+            resolves disputes; the contract enforces the bond cost. The demo bureau keeps
+            its local mock.</>
           )}
         </p>
       </section>
@@ -335,12 +314,7 @@ export function ProofPanel() {
         <div className="section-head">
           <span className="section-index">04</span>
           <div>
-            <h3>Lender integration in minutes</h3>
-            <p>
-              Winners in this ecosystem meet builders inside familiar workflows. SealedBureau
-              exposes the same boundary to any lender backend: read public facts freely, encrypt
-              the request, receive only a verdict and a band.
-            </p>
+            <h3>Lender integration</h3>
           </div>
         </div>
         <pre className="proof-code"><code>{SDK_SNIPPET}</code></pre>
@@ -353,10 +327,9 @@ export function ProofPanel() {
           </a>
         </div>
         <p className="proof-note">
-          Mainnet readiness, without theatre: point settlement at a production confidential token through the same
-          ERC-7984 interface proven here, govern attestor admission beyond one registered attestor, monitor
-          probing beyond the onchain gate, remove the Sepolia key verification dependency when
-          BNB Chain support lands, and complete an independent security review before real funds.
+          Before real funds: production ERC-7984 token, attestor admission governance,
+          probing monitoring, no Sepolia key-verification dependency, independent security
+          review.
         </p>
       </section>
     </div>

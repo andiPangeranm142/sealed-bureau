@@ -65,7 +65,7 @@ export function AuditorPanel({ ctx }: { ctx: BureauContext }) {
         report,
       );
       report.note(
-        `Auditor view for ${shortAddress(borrowerAddress)} re-derived from the current sealed record. Read it below.`,
+        `Auditor view for ${shortAddress(borrowerAddress)} refreshed.`,
       );
       setBand(EMPTY_FIELD);
       setHealth(EMPTY_FIELD);
@@ -113,24 +113,19 @@ export function AuditorPanel({ ctx }: { ctx: BureauContext }) {
           healthResult.value === null ? 'nothing recorded yet' : healthResult.value ? 'Within limit' : 'Over limit',
       });
 
-      report.note(
-        'That is the whole auditor view: two derived figures. Debt, limits, amounts and lender identities are not reachable from here.',
-      );
+      report.note('Band and health only.');
     });
   }
 
   return (
     <div className="panel">
       <p className="role-line">
-        Auditor access comes from the borrower. If this wallet was never granted, decryption
-        will be refused and the refusal will be shown as it is.
+        Borrower grant required. Without it, decryption is refused.
       </p>
+      <BlockedNote reason={blocked} />
 
       <section className="ledger-section" aria-label="Auditor view">
-        <SectionTitle index="01" title="Inspect a borrower">
-          Refresh first so the derived band and health check reflect the latest sealed record,
-          then decrypt them. Both steps need the borrower&apos;s grant.
-        </SectionTitle>
+        <SectionTitle index="01" title="Inspect a borrower">Refresh, then decrypt.</SectionTitle>
         <LedgerField label="Borrower address" error={error}>
           <AddressInput
             value={borrower}
@@ -158,20 +153,12 @@ export function AuditorPanel({ ctx }: { ctx: BureauContext }) {
             {readOp.running ? 'Decrypting…' : 'Decrypt band and health'}
           </button>
         </div>
-        <BlockedNote reason={blocked} />
         <SealedRow label="Risk band (derived)" handle={band.handle} plaintext={band.plaintext} />
         <SealedRow label="Health check (derived)" handle={health.handle} plaintext={health.plaintext} />
-        <OperationPanel operation={refreshOp} slowNote="Waiting on the wallet and the testnet. The derivation itself is ciphertext arithmetic on chain." />
+        <OperationPanel operation={refreshOp} slowNote="Waiting on the wallet and the testnet." />
         <OperationPanel operation={readOp} />
       </section>
 
-      <section className="ledger-section" aria-label="What an auditor cannot see">
-        <SectionTitle index="02" title="Outside the auditor view">
-          Total debt, global and remaining limits, every reported amount, every lender
-          relationship and all cUSDT balances stay sealed. The grant covers two derived
-          figures, and the contract enforces that boundary, not this page.
-        </SectionTitle>
-      </section>
     </div>
   );
 }

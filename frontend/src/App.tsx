@@ -31,12 +31,12 @@ import { ProofPanel } from './panels/ProofPanel';
 
 type RoleTab = 'proof' | 'lender' | 'borrower' | 'auditor' | 'attestor';
 
-const TABS: Array<{ id: RoleTab; label: string; line: string }> = [
-  { id: 'proof', label: 'Proof', line: 'Verify the sealed flow live from chain 97, no wallet needed.' },
-  { id: 'lender', label: 'Lender', line: 'Report sealed exposure, ask for a verdict, disburse.' },
-  { id: 'borrower', label: 'Borrower', line: 'Open your file, read your record, repay.' },
-  { id: 'auditor', label: 'Auditor', line: 'Derived band and health, nothing more.' },
-  { id: 'attestor', label: 'Attestor', line: 'Sign sealed cashflow into a borrower file.' },
+const TABS: Array<{ id: RoleTab; label: string }> = [
+  { id: 'proof', label: 'Proof' },
+  { id: 'lender', label: 'Lender' },
+  { id: 'borrower', label: 'Borrower' },
+  { id: 'auditor', label: 'Auditor' },
+  { id: 'attestor', label: 'Attestor' },
 ];
 
 export default function App() {
@@ -173,13 +173,13 @@ export default function App() {
   }
 
   const writeBlockedReason = !contractsConfigured
-    ? 'Contracts are not configured yet, so write actions are disabled. The registry below is read-only until the bureau and token addresses are set.'
+    ? 'Contracts not configured. Write actions are disabled.'
     : !provider
-      ? 'No wallet was found in this browser. Install a wallet extension or open this page in a wallet browser to act.'
+      ? 'No wallet found. Open this page in a wallet browser to act.'
       : !account
-        ? 'Connect a wallet to act. Reading the registry below needs no wallet.'
+        ? 'Connect a wallet to act.'
         : !onTestnet
-          ? 'This wallet is on the wrong network. Switch to BNB Chain testnet to act.'
+          ? 'Wrong network. Switch to BNB Chain testnet.'
           : null;
 
   const ctx: BureauContext = {
@@ -240,9 +240,7 @@ export default function App() {
           <div className="menu-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />
           <nav className="menu-drawer" aria-label="Bureau menu">
             <button type="button" className="menu-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button>
-            <p className="vault-door-label">SealedBureau</p>
-            <h2>Rooms of the archive</h2>
-            <p className="vault-door-label">Enter a room</p>
+            <h2>SealedBureau</h2>
             <ul className="menu-list">
               {TABS.map((entry) => (
                 <li key={entry.id}>
@@ -252,15 +250,13 @@ export default function App() {
                     onClick={() => enterRole(entry.id)}
                   >
                     <strong>{entry.label === 'Proof' ? 'Proof Room' : entry.label}</strong>
-                    <small>{entry.line}</small>
                   </button>
                 </li>
               ))}
             </ul>
-            <p className="vault-door-label">Beyond the archive</p>
             <ul className="menu-list">
-              <li><a className="menu-item" href="https://www.youtube.com/watch?v=8gRrlDSPBiI" target="_blank" rel="noreferrer" style={{display:'block',textDecoration:'none'}}><strong>Demo video</strong><small>Watch the sealed flow in under two minutes.</small></a></li>
-              <li><a className="menu-item" href="https://github.com/andiPangeranm142/sealed-bureau" target="_blank" rel="noreferrer" style={{display:'block',textDecoration:'none'}}><strong>Documentation and code</strong><small>Contracts, proof files and the full write-up.</small></a></li>
+              <li><a className="menu-item" href="https://www.youtube.com/watch?v=8gRrlDSPBiI" target="_blank" rel="noreferrer" style={{display:'block',textDecoration:'none'}}><strong>Demo video</strong></a></li>
+              <li><a className="menu-item" href="https://github.com/andiPangeranm142/sealed-bureau" target="_blank" rel="noreferrer" style={{display:'block',textDecoration:'none'}}><strong>Documentation and code</strong></a></li>
             </ul>
           </nav>
         </>
@@ -273,19 +269,9 @@ export default function App() {
 
       <Hero onProof={() => enterRole('proof')} onLender={() => enterRole('lender')} />
       <VaultWalk onEnter={enterRole} />
-      {!provider && (
-        <p className="intro-note">
-          No injected wallet was found in this browser. The Proof tab below still verifies
-          the sealed flow live with no wallet. For lender, borrower, auditor, and attestor
-          actions, open this page in a browser with a wallet extension, or inside a wallet
-          app, then connect on BNB Chain testnet.
-        </p>
-      )}
       {!contractsConfigured && (
         <p className="intro-note">
-          Contracts are not configured yet. Once the bureau and token are deployed on BNB Chain
-          testnet and their addresses are set in the configuration, every action on this page
-          goes live against them.
+Contracts are not configured yet.
         </p>
       )}
 
@@ -304,7 +290,6 @@ export default function App() {
             </button>
           ))}
         </div>
-        <p className="role-line-tab">{TABS.find((entry) => entry.id === tab)?.line}</p>
       </nav>
 
       <main key={tab} className="panel-wrap" ref={panelRef}>
@@ -316,11 +301,7 @@ export default function App() {
       </main>
 
       <section className="registry" aria-label="Public registry">
-        <h2>The public registry</h2>
-        <p className="registry-intro">
-          Anyone can read this much, with or without a wallet. It is deliberately thin: two
-          contract addresses and a count of decisions. The figures behind them are ciphertext.
-        </p>
+        <h2>Public registry</h2>
         <dl className="registry-list">
           <div>
             <dt>Bureau contract</dt>
@@ -352,47 +333,17 @@ export default function App() {
           </div>
           <div>
             <dt>Network</dt>
-            <dd>BNB Chain testnet, chain 97. Test funds only; nothing here holds real value.</dd>
+            <dd>BNB Chain testnet, chain 97 · test funds only</dd>
           </div>
         </dl>
       </section>
 
-      <section className="privacy" aria-label="What stays hidden">
-        <h2>What stays hidden, and what does not</h2>
-        <div className="privacy-columns">
-          <div>
-            <h3>Sealed</h3>
-            <ul>
-              <li>Every reported exposure and repayment amount.</li>
-              <li>Total debt across lenders, global limit, remaining limit.</li>
-              <li>Requested amounts, verdicts and band snapshots, until the requesting lender opens them.</li>
-              <li>Cashflow figures behind attestations.</li>
-              <li>cUSDT balances and transfer amounts.</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Public</h3>
-            <ul>
-              <li>Wallet addresses and who transacts with the bureau.</li>
-              <li>Timing and frequency of reports, requests and repayments.</li>
-              <li>That a decision exists, and whether it was disbursed.</li>
-              <li>Faucet mint amounts, which are test funds.</li>
-            </ul>
-          </div>
-        </div>
-        <p className="privacy-note">
-          Encryption hides figures, not footsteps. A determined observer can still see that a
-          borrower is active and when. Amounts, however, are computed on as ciphertext from
-          filing to verdict, so no lender, auditor or bystander can reconstruct the book.
-        </p>
-      </section>
 
       <footer className="footer">
         <Seal size={30} />
         <p>
-          SealedBureau runs on BNB Chain testnet with Zama fully homomorphic encryption. Amounts
-          are encrypted in your browser; decryption permits are signed by your wallet and the
-          transport keys never leave this page.
+          BNB Chain testnet · Zama FHE. Decryption permits are wallet-signed; transport
+          keys stay in this page.
         </p>
       </footer>
     </div>
