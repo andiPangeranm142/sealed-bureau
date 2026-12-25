@@ -46,6 +46,7 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
       <div className="verdict-machine">
         <div className="vm-head">
           <h2>The proven scenario</h2>
+          <p className="vm-proof-label">Published proof figures; on chain, ciphertext.</p>
         </div>
         <div className="vm-envelopes" aria-hidden="true">
           <div className="envelope">
@@ -98,13 +99,13 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
             </span>
             <p>
               {approved
-                ? 'Inside the sealed limit.'
-                : 'Over the sealed limit. On chain, this 10,000 request was declined.'}
+                ? `A ${request.toLocaleString('en-US')} cUSDT request fits inside the sealed limit.`
+                : `A ${request.toLocaleString('en-US')} cUSDT request goes over the sealed limit.`}
             </p>
           </div>
         </div>
         <p className="vm-note">
-          Headroom used: {Math.round(fill)}%. Published proof figures; on chain, ciphertext.
+          Headroom used: {Math.round(fill)}%.
         </p>
       </div>
     </section>

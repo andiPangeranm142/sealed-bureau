@@ -138,3 +138,7 @@ A party trusted to state a borrower's monthly cashflow, for example from bank or
 ### Auditor persona
 
 A reviewer who needs to confirm the bureau behaves as claimed without becoming a new leak. The auditor receives only derived handles, the band and a health signal, never the underlying amounts. The auditor checks that decisions follow the limit policy, not what any borrower owes.
+
+## Outside operator test
+
+On 25 December 2026, maskur ramadhan ran the live app as an outside operator. This is outside operator evidence, not adoption and not a lending institution pilot. Proof Room matched 12 of 12 receipts, and a phone wallet credit check of 1,000 cUSDT on the demo borrower returned Decision #3, Approved, Band C (3), awaiting disbursement and not disbursed. Transaction `0x416e08121ac30f59005bdc74166bd777d85c80b875c5361076f9e39b01b94c8a`. Evidence: https://maskurramadhan.github.io/sealedbureau-evidence-maskur-ramadhan/

@@ -37,7 +37,7 @@ Estimated total moves from 35.5 of 50 to 39.5 of 50 with bonded governance prove
 - Lender under reporting and attestor truth now carry bonded, slashable cost and settlement bound exposure, proven on chain. Fraud judgment still rests with the arbiter of record, and loans settled entirely outside the bureau can only be disputed, not prevented.
 - Addresses, timing, relationships, and check frequency are public.
 - A patient lender can probe coarse headroom slowly. The gate makes it slow and attributable.
-- No real lender pilot, no production token yet (official testnet token settlement is proven), no independent security review.
+- No lending institution pilot yet; an outside operator test by maskur ramadhan on 25 December 2026 returned Decision #3, Approved, Band C (3), evidence at https://maskurramadhan.github.io/sealedbureau-evidence-maskur-ramadhan/. no production token yet (official testnet token settlement is proven), no independent security review.
 - Decryption from a physical phone browser still needs a manual check.
 - The reward wallet is connected and verified after reload. Final HackQuest submission remains a separate step taken only on the builder's word.
 

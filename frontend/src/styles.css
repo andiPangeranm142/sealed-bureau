@@ -30,7 +30,7 @@ button{cursor:pointer}
 button:disabled{cursor:not-allowed}
 
 /* Masthead */
-.masthead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:16px 2px 13px}
+.masthead{padding-right:66px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:16px 2px 13px}
 .masthead-brand{display:flex;align-items:center;gap:13px;min-width:0}
 .masthead-seal{transform:rotate(-6deg);flex:none;filter:drop-shadow(0 3px 4px rgba(27,27,24,.3));transition:transform .35s var(--ease-out)}
 .masthead-brand:hover .masthead-seal{transform:rotate(2deg) scale(1.06)}
@@ -323,7 +323,7 @@ button:disabled{cursor:not-allowed}
 }
 
 /* Hamburger menu */
-.menu-btn{appearance:none;display:inline-flex;flex-direction:column;justify-content:center;gap:5px;
+.menu-btn{position:fixed;top:14px;right:14px;z-index:62;appearance:none;display:inline-flex;flex-direction:column;justify-content:center;gap:5px;
   width:52px;height:52px;padding:0 13px;background:var(--ink);border:2px solid var(--ink);border-radius:12px;
   box-shadow:3px 3px 0 rgba(154,51,36,.85);transition:transform .15s var(--ease-out)}
 .menu-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(154,51,36,.85)}
@@ -391,3 +391,4 @@ button:disabled{cursor:not-allowed}
 .registry-list dt{color:var(--zama)}
 .proof-summary{box-shadow:4px 4px 0 var(--zama)}
 @media(max-width:640px){.hero-cover{box-shadow:5px 5px 0 var(--zama)}.vault-stage{box-shadow:5px 5px 0 var(--zama)}}
+.vm-proof-label{margin:4px 0 0;font-size:.85rem;font-weight:600;letter-spacing:.02em;opacity:.75}

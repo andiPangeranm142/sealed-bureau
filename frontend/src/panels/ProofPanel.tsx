@@ -150,7 +150,7 @@ export function ProofPanel() {
       ]);
       setState({
         status: 'done',
-        checkedAt: new Date().toLocaleString(),
+        checkedAt: new Date().toLocaleString('en-GB', { timeZoneName: 'short' }),
         blockNumber: blockNumber.toString(),
         bureauCodeBytes: bureauCode ? (bureauCode.length - 2) / 2 : 0,
         tokenCodeBytes: tokenCode ? (tokenCode.length - 2) / 2 : 0,
@@ -185,6 +185,10 @@ export function ProofPanel() {
     <div className="panel proof-panel">
       <p className="role-line">
         <strong>Judge proof room.</strong> Read live from chain 97. No wallet needed.
+      </p>
+      <p className="role-line">
+        Outside operator test by maskur ramadhan, 25 December 2026: Decision #3, Approved, Band C (3), not disbursed. 
+        <a href="https://maskurramadhan.github.io/sealedbureau-evidence-maskur-ramadhan/" target="_blank" rel="noreferrer">Read the evidence</a>
       </p>
 
       <section className="ledger-section" aria-label="Live proof verification">

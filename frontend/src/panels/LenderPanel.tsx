@@ -387,6 +387,7 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
             </p>
             <SealedRow label="Verdict" handle={decision.approvedHandle} plaintext={decision.approved} />
             <SealedRow label="Band snapshot" handle={decision.bandHandle} plaintext={decision.band} />
+            <p className="decision-meta">Band C means sealed total debt is over half the sealed limit and at or under the full limit.</p>
             <SealedRow label="Requested amount" handle={decision.amountHandle} plaintext={decision.amount} />
             <p className="decision-meta">
               Lender {shortAddress(decision.lender)} · Borrower {shortAddress(decision.borrower)}
