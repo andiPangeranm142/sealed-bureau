@@ -36,7 +36,7 @@ The product is built and checked against these criteria:
 
 - [x] Codebase link: https://github.com/andiPangeranm142/sealed-bureau
 - [x] App website link: https://sealed-bureau.pages.dev
-- [x] X post: https://x.com/aeronnnnnnn_/status/2133567484817248311
+- [x] X post: https://x.com/aeronnnnnnn_/status/2136391616428679374
 - [x] Video pitch, 1 minute 47 seconds: https://www.youtube.com/watch?v=8gRrlDSPBiI
 - [x] X thread, starting at the X post above
 
