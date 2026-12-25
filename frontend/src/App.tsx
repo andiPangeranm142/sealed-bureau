@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { InstallHint } from './components/InstallHint';
 import type { Address } from 'viem';
 import { bureauAbi, tokenAbi } from './abi';
 import {
@@ -235,6 +236,7 @@ export default function App() {
           </button>
         </div>
       </header>
+      <InstallHint />
       {menuOpen && (
         <>
           <div className="menu-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />

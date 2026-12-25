@@ -10,3 +10,13 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 );
+
+// Installable app shell. Production only, and only same-origin static files
+// are cached by the worker, never chain or relayer traffic.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // The app works the same without the shell cache.
+    });
+  });
+}

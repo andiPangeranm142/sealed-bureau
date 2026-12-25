@@ -392,3 +392,8 @@ button:disabled{cursor:not-allowed}
 .proof-summary{box-shadow:4px 4px 0 var(--zama)}
 @media(max-width:640px){.hero-cover{box-shadow:5px 5px 0 var(--zama)}.vault-stage{box-shadow:5px 5px 0 var(--zama)}}
 .vm-proof-label{margin:4px 0 0;font-size:.85rem;font-weight:600;letter-spacing:.02em;opacity:.75}
+.install-hint{display:flex;align-items:center;gap:12px;margin:14px auto 0;max-width:960px;padding:10px 14px;background:#141310;color:#f4efe6;border:1px solid rgba(255,210,9,.55);border-radius:14px;box-shadow:4px 4px 0 var(--zama)}
+.install-hint p{margin:0;font-size:.92rem;line-height:1.45;flex:1}
+.install-hint-icon{border-radius:8px;flex:none}
+.install-hint-close{flex:none;background:none;border:none;color:var(--zama);font-size:1.35rem;line-height:1;padding:6px 8px;cursor:pointer}
+@media(max-width:640px){.install-hint{margin:12px 12px 0}}

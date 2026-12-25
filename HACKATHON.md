@@ -40,7 +40,7 @@ The product is built and checked against these criteria:
 - [x] Video pitch, 1 minute 47 seconds: https://www.youtube.com/watch?v=8gRrlDSPBiI
 - [x] X thread, starting at the X post above
 
-All five links above are live and have been checked. The app runs on its own domain outside GitHub. GitHub holds the codebase only, as the submission form requires a repository link.
+All five links above are live and have been checked. The app runs on its own domain outside GitHub. GitHub holds the codebase only, as the submission form requires a repository link. The app is an installable PWA on iPhone and Android home screens. Only the shell and static assets are cached. Credit checks and proof reads always go to the live chain.
 
 ## Submission status
 

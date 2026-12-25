@@ -7,6 +7,8 @@ SealedBureau is a cross lender credit bureau for the BNB Chain Privacy Hackathon
 - App website: https://sealed-bureau.pages.dev
 - Codebase: https://github.com/andiPangeranm142/sealed-bureau
 
+The app is an installable PWA. On iPhone, open it in Safari, tap Share, then Add to Home Screen. The shell and static assets are cached for fast repeat visits. Credit checks and proof reads always go to the live chain, never to the cache.
+
 ## Problem
 
 A borrower can take loans from several lenders at once. Each lender sees only its own loan, so no single lender can tell whether the borrower is already stretched across the market. That blind spot is where double borrowing and quiet over borrowing grow.
