@@ -71,10 +71,10 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty('--tilt-x', `${(-y * 7).toFixed(2)}deg`);
-    el.style.setProperty('--tilt-y', `${(x * 9).toFixed(2)}deg`);
-    el.style.setProperty('--seal-x', `${(x * 18).toFixed(1)}px`);
-    el.style.setProperty('--seal-y', `${(y * 14).toFixed(1)}px`);
+    el.style.setProperty('--tilt-x', `${(-y * 3.5).toFixed(2)}deg`);
+    el.style.setProperty('--tilt-y', `${(x * 4.5).toFixed(2)}deg`);
+    el.style.setProperty('--seal-x', `${(x * 8).toFixed(1)}px`);
+    el.style.setProperty('--seal-y', `${(y * 6).toFixed(1)}px`);
   }
   function onTiltEnd() {
     const el = coverRef.current;
@@ -93,19 +93,24 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
           <span className="hero-file">Sealed credit file</span>
           <span className="hero-file hero-file-right">Chain 97 · Zama FHE</span>
         </div>
-        <h1 className="hero-title">
-          <span className="hero-line hero-line-1">Credit checks</span>
-          <span className="hero-line hero-line-2">without seeing</span>
-          <span className="hero-line hero-line-3 hero-title-sealed">the credit.</span>
-        </h1>
+        <div className="hero-head">
+          <h1 className="hero-title">
+            <span className="hero-line hero-line-1">Credit checks</span>
+            <span className="hero-line hero-line-2">without seeing</span>
+            <span className="hero-line hero-line-3 hero-title-sealed">the credit.</span>
+          </h1>
+          <span className="hero-seal-wrap" aria-hidden="true">
+            <Seal size={150} className="hero-seal" />
+          </span>
+        </div>
         <p className="hero-lede">
           One shared limit, checked on ciphertext. Lenders get a verdict and a band,
           never another lender&apos;s book.
         </p>
         <div className="hero-stats" aria-label="Proven on chain">
-          <Stat target={12} suffix="/12" label="receipts re-read live" />
-          <Stat target={60000} label="sealed limit, cUSDT" />
-          <Stat target={19} label="events, zero amounts" />
+          <Stat target={12} suffix="/12" label="receipts live" />
+          <Stat target={60000} label="sealed limit cUSDT" />
+          <Stat target={19} label="events, no amounts" />
         </div>
         <div className="hero-actions">
           <button type="button" className="btn btn-seal hero-cta" onClick={onLender}>
@@ -115,11 +120,6 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
             Verify the 12 receipts <span aria-hidden="true">→</span>
           </button>
         </div>
-        <span className="hero-seal-wrap" aria-hidden="true">
-          <span className="hero-seal-ring" />
-          <span className="hero-seal-ring hero-seal-ring-2" />
-          <Seal size={150} className="hero-seal" />
-        </span>
       </div>
 
       <div className="verdict-machine">

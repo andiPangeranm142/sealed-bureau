@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Seal } from './Seal';
 
 export type WalkRole = 'proof' | 'lender' | 'borrower' | 'auditor' | 'attestor';
@@ -55,84 +55,19 @@ const STOPS: Array<{
 
 const ENVELOPES = ['••••••', '••••••', '••••••', '••••••', '••••••', '••••••', '••••••', '••••••'];
 
+/**
+ * The archive is a doorway, not a scroll: one stage, six rooms,
+ * doors swing open as the room changes, each room enters its view.
+ */
 export function VaultWalk({ onEnter }: { onEnter: (role: WalkRole) => void }) {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const [progress, setProgress] = useState(0);
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduced(mq.matches);
-    const onMq = () => setReduced(mq.matches);
-    mq.addEventListener?.('change', onMq);
-    return () => mq.removeEventListener?.('change', onMq);
-  }, []);
-
-  useEffect(() => {
-    if (reduced) return;
-    let raf = 0;
-    const update = () => {
-      const el = sectionRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const total = el.offsetHeight - window.innerHeight;
-      const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
-      setProgress(p);
-    };
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [reduced]);
-
-  const activeFloat = progress * (STOPS.length - 1);
-  const active = Math.round(activeFloat);
-  const local = activeFloat - Math.floor(activeFloat);
-  const doorOpen = reduced
-    ? 1
-    : activeFloat < 0.5
-      ? Math.min(1, Math.max(0, (activeFloat - 0.08) / 0.4))
-      : Math.min(1, 0.72 + local * 0.28);
-  const walkScale = reduced ? 1 : 1 + progress * 0.35;
-
-  if (reduced) {
-    return (
-      <section className="vault-walk vault-walk-static" aria-label="The sealed archive, room by room">
-        {STOPS.map((stop) => (
-          <article key={stop.id} className="vault-stop-static">
-            <p className="vault-door-label">{stop.door}</p>
-            <h2>{stop.title}</h2>
-            <p>{stop.line}</p>
-            {stop.cta && stop.id !== 'entrance' && (
-              <button type="button" className="btn btn-seal" onClick={() => onEnter(stop.id as WalkRole)}>
-                {stop.cta}
-              </button>
-            )}
-          </article>
-        ))}
-      </section>
-    );
-  }
-
+  const [active, setActive] = useState(0);
   const stop = STOPS[active];
+  const go = (i: number) => setActive(Math.min(STOPS.length - 1, Math.max(0, i)));
 
   return (
-    <section
-      ref={sectionRef}
-      className="vault-walk"
-      aria-label="Walk through the sealed archive"
-      style={{ height: `${STOPS.length * 72}vh` }}
-    >
+    <section className="vault-walk" aria-label="The sealed archive, room by room">
       <div className="vault-stage">
-        <div className="vault-room" style={{ transform: `scale(${walkScale})` }} aria-hidden="true">
+        <div className="vault-room" aria-hidden="true">
           <div className="vault-wall vault-wall-left">
             {ENVELOPES.map((e, i) => (
               <span key={i} className="vault-envelope">{e}</span>
@@ -145,23 +80,17 @@ export function VaultWalk({ onEnter }: { onEnter: (role: WalkRole) => void }) {
           </div>
           <div className="vault-ceiling" />
           <div className="vault-floor" />
-          <div className="vault-doorway">
-            <div className="vault-glow" style={{ opacity: 0.25 + doorOpen * 0.75 }} />
-            <div
-              className="vault-door vault-door-left"
-              style={{ transform: `rotateY(${-doorOpen * 78}deg)` }}
-            >
+          <div className="vault-doorway" key={stop.id}>
+            <div className="vault-glow" />
+            <div className="vault-door vault-door-left vault-door-open-l">
               <span className="vault-door-panel" />
               <span className="vault-door-panel" />
             </div>
-            <div
-              className="vault-door vault-door-right"
-              style={{ transform: `rotateY(${doorOpen * 78}deg)` }}
-            >
+            <div className="vault-door vault-door-right vault-door-open-r">
               <span className="vault-door-panel" />
               <span className="vault-door-panel" />
             </div>
-            <div className="vault-seal-wrap" style={{ opacity: 1 - doorOpen, transform: `translate(-50%,-50%) rotate(-8deg) scale(${1 - doorOpen * 0.35})` }}>
+            <div className="vault-seal-wrap vault-seal-fade">
               <Seal size={92} />
             </div>
           </div>
@@ -176,21 +105,46 @@ export function VaultWalk({ onEnter }: { onEnter: (role: WalkRole) => void }) {
               {stop.cta}
             </button>
           ) : (
-            <p className="vault-scroll-hint">Scroll to walk in ↓</p>
+            <button type="button" className="btn btn-seal vault-cta" onClick={() => go(1)}>
+              Open the first door
+            </button>
           )}
         </div>
 
-        <div className="vault-progressbar" aria-hidden="true">
-          <span style={{ transform: `scaleX(${progress})` }} />
+        <div className="vault-controls">
+          <button
+            type="button"
+            className="vault-arrow"
+            aria-label="Previous room"
+            disabled={active === 0}
+            onClick={() => go(active - 1)}
+          >
+            ←
+          </button>
+          <ol className="vault-progress" aria-label="Archive rooms">
+            {STOPS.map((s, i) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  className={i === active ? 'vault-dot vault-dot-active' : 'vault-dot'}
+                  aria-label={s.door}
+                  aria-current={i === active ? 'true' : undefined}
+                  onClick={() => go(i)}
+                />
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            className="vault-arrow"
+            aria-label="Next room"
+            disabled={active === STOPS.length - 1}
+            onClick={() => go(active + 1)}
+          >
+            →
+          </button>
         </div>
-        <p className="vault-room-count" aria-hidden="true">Room {active + 1} of {STOPS.length}</p>
-        <ol className="vault-progress" aria-label="Archive stops">
-          {STOPS.map((s, i) => (
-            <li key={s.id} className={i === active ? 'vault-dot vault-dot-active' : 'vault-dot'}>
-              <span className="sr-only">{s.door}</span>
-            </li>
-          ))}
-        </ol>
+        <p className="vault-room-count" aria-hidden="true">{active + 1} / {STOPS.length}</p>
       </div>
     </section>
   );

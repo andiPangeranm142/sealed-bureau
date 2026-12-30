@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { InstallHint } from './components/InstallHint';
 import type { Address } from 'viem';
 import { bureauAbi, tokenAbi } from './abi';
@@ -34,14 +34,24 @@ const AuditorPanel = lazy(() => import('./panels/AuditorPanel').then((m) => ({ d
 const AttestorPanel = lazy(() => import('./panels/AttestorPanel').then((m) => ({ default: m.AttestorPanel })));
 
 type RoleTab = 'proof' | 'lender' | 'borrower' | 'auditor' | 'attestor';
+type View = 'home' | 'archive' | RoleTab;
 
-const TABS: Array<{ id: RoleTab; label: string }> = [
+/* One navigation, short focused views. No long scrolling page:
+   Home, the Archive doorway, then one room per role. */
+const VIEWS: Array<{ id: View; label: string }> = [
+  { id: 'home', label: 'Home' },
+  { id: 'archive', label: 'Archive' },
   { id: 'proof', label: 'Proof' },
   { id: 'lender', label: 'Lender' },
   { id: 'borrower', label: 'Borrower' },
   { id: 'auditor', label: 'Auditor' },
   { id: 'attestor', label: 'Attestor' },
 ];
+
+function viewFromHash(): View {
+  const h = window.location.hash.replace('#', '') as View;
+  return VIEWS.some((v) => v.id === h) ? h : 'home';
+}
 
 export default function App() {
   const provider = useMemo(() => injectedProvider(), []);
@@ -50,32 +60,29 @@ export default function App() {
   const [chainId, setChainId] = useState<number | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [walletError, setWalletError] = useState<string | null>(null);
-  const [tab, setTab] = useState<RoleTab>('proof');
+  const [view, setView] = useState<View>(() => viewFromHash());
   const [roles, setRoles] = useState<BureauContext['roles']>(null);
   const [decisionCount, setDecisionCount] = useState<string | null>(null);
   const [tokenLabel, setTokenLabel] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const panelRef = useRef<HTMLElement | null>(null);
-  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
-  const menuCloseRef = useRef<HTMLButtonElement | null>(null);
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const enterRole = useCallback((role: RoleTab) => {
-    setTab(role);
-    setMenuOpen(false);
-    requestAnimationFrame(() => {
-      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+  const goView = useCallback((next: View) => {
+    setView(next);
+    window.history.replaceState(null, '', next === 'home' ? window.location.pathname : `#${next}`);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
+  const enterRole = useCallback((role: RoleTab) => goView(role), [goView]);
 
   useEffect(() => {
-    if (!menuOpen) return;
-    menuCloseRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; menuBtnRef.current?.focus(); };
-  }, [menuOpen]);
+    document
+      .querySelector('.view-tab-active')
+      ?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [view]);
+
+  useEffect(() => {
+    const onHash = () => setView(viewFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   const onTestnet = chainId === CHAIN_ID;
 
@@ -232,68 +239,25 @@ export default function App() {
             </button>
           )}
           {account && <span className="account-chip mono">{shortAddress(account)}</span>}
-          <button
-            type="button"
-            className={menuOpen ? 'menu-btn menu-btn-open' : 'menu-btn'}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            ref={menuBtnRef}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <span /><span /><span />
-          </button>
         </div>
       </header>
       <InstallHint />
-      {menuOpen && (
-        <>
-          <div className="menu-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />
-          <nav className="menu-drawer" aria-label="Bureau menu">
-            <button type="button" className="menu-close" aria-label="Close menu" ref={menuCloseRef} onClick={() => setMenuOpen(false)}>×</button>
-            <h2>SealedBureau</h2>
-            <ul className="menu-list">
-              <li><a className="menu-item" href="https://www.youtube.com/watch?v=8gRrlDSPBiI" target="_blank" rel="noreferrer" style={{display:'block',textDecoration:'none'}}><strong>Demo video</strong></a></li>
-              <li><a className="menu-item" href="https://github.com/andiPangeranm142/sealed-bureau" target="_blank" rel="noreferrer" style={{display:'block',textDecoration:'none'}}><strong>Documentation and code</strong></a></li>
-            </ul>
-          </nav>
-        </>
-      )}
       {walletError && (
         <p className="wallet-error" role="alert">
           {walletError}
         </p>
       )}
 
-      <Hero onProof={() => enterRole('proof')} onLender={() => enterRole('lender')} />
-      <VaultWalk onEnter={enterRole} />
-      {!contractsConfigured && (
-        <p className="intro-note">
-Contracts are not configured yet.
-        </p>
-      )}
-
-      <nav className="role-tabs" aria-label="Choose your role">
-        <div className="role-tab-row" role="tablist" aria-label="Roles">
-          {TABS.map((entry, i) => (
+      <nav className="view-nav" aria-label="Bureau views">
+        <div className="view-nav-row" role="tablist" aria-label="Views">
+          {VIEWS.map((entry) => (
             <button
               key={entry.id}
               type="button"
               role="tab"
-              id={`tab-${entry.id}`}
-              aria-selected={tab === entry.id}
-              aria-controls="role-panel"
-              tabIndex={tab === entry.id ? 0 : -1}
-              ref={(el) => { tabRefs.current[i] = el; }}
-              className={tab === entry.id ? 'role-tab role-tab-active' : 'role-tab'}
-              onClick={() => setTab(entry.id)}
-              onKeyDown={(e) => {
-                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
-                e.preventDefault();
-                const next = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1
-                  : (i + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
-                setTab(TABS[next].id);
-                tabRefs.current[next]?.focus();
-              }}
+              aria-selected={view === entry.id}
+              className={view === entry.id ? 'view-tab view-tab-active' : 'view-tab'}
+              onClick={() => goView(entry.id)}
             >
               {entry.label}
             </button>
@@ -301,16 +265,37 @@ Contracts are not configured yet.
         </div>
       </nav>
 
-      <main key={tab} className="panel-wrap" ref={panelRef} id="role-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === 'proof' && <ProofPanel />}
-        <Suspense fallback={<p className="proof-status" role="status">Opening the room…</p>}>
-          {tab === 'lender' && <LenderPanel ctx={ctx} />}
-          {tab === 'borrower' && <BorrowerPanel ctx={ctx} />}
-          {tab === 'auditor' && <AuditorPanel ctx={ctx} />}
-          {tab === 'attestor' && <AttestorPanel ctx={ctx} />}
-        </Suspense>
-      </main>
+      {view === 'home' && (
+        <main key="home" className="view">
+          <Hero onProof={() => enterRole('proof')} onLender={() => enterRole('lender')} />
+          <button type="button" className="archive-entry" onClick={() => goView('archive')}>
+            <span className="archive-entry-label">The Sealed Archive</span>
+            <span className="archive-entry-title">Five rooms. Every figure stays ciphertext.</span>
+            <span className="archive-entry-cta">Walk in <span aria-hidden="true">→</span></span>
+          </button>
+          <footer className="home-foot">
+            <a href="https://www.youtube.com/watch?v=8gRrlDSPBiI" target="_blank" rel="noreferrer">Demo video</a>
+            <a href="https://github.com/andiPangeranm142/sealed-bureau" target="_blank" rel="noreferrer">Documentation and code</a>
+          </footer>
+        </main>
+      )}
 
+      {view === 'archive' && (
+        <main key="archive" className="view">
+          <VaultWalk onEnter={enterRole} />
+        </main>
+      )}
+
+      {view !== 'home' && view !== 'archive' && (
+        <main key={view} className="view panel-wrap">
+          {view === 'proof' && <ProofPanel />}
+          <Suspense fallback={<p className="proof-status" role="status">Opening the room…</p>}>
+            {view === 'lender' && <LenderPanel ctx={ctx} />}
+            {view === 'borrower' && <BorrowerPanel ctx={ctx} />}
+            {view === 'auditor' && <AuditorPanel ctx={ctx} />}
+            {view === 'attestor' && <AttestorPanel ctx={ctx} />}
+          </Suspense>
+          {view === 'proof' && (
       <section className="registry" id="registry" aria-label="Public registry">
         <h2>Public registry</h2>
         <dl className="registry-list">
@@ -349,7 +334,9 @@ Contracts are not configured yet.
         </dl>
         <p className="registry-foot">Decryption permits are wallet-signed; transport keys stay in this page.</p>
       </section>
-
+          )}
+        </main>
+      )}
 
     </div>
   );

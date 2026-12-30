@@ -257,7 +257,7 @@ export function ProofPanel() {
         <div className="proof-table-wrap">
           <table className="proof-table">
             <thead>
-              <tr><th>Value</th><th>Borrower</th><th>Requesting lender</th><th>Rival lender</th><th>Auditor</th></tr>
+              <tr><th>Value</th><th>Borrower</th><th>Requester</th><th>Rival</th><th>Auditor</th></tr>
             </thead>
             <tbody>
               <tr><td>Cashflow</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
