@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Seal } from './Seal';
 
 /**
@@ -61,10 +61,33 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
   const debt = repaid ? 35000 : 55000;
   const approved = debt + request <= 60000;
   const fill = Math.min(100, ((debt + request) / 60000) * 100);
+  const coverRef = useRef<HTMLDivElement | null>(null);
+
+  // The sealed cover tilts in 3D under a finger or pointer, and the wax
+  // seal floats above the paper. Transform only, eased back on leave.
+  function onTilt(e: PointerEvent<HTMLDivElement>) {
+    const el = coverRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty('--tilt-x', `${(-y * 7).toFixed(2)}deg`);
+    el.style.setProperty('--tilt-y', `${(x * 9).toFixed(2)}deg`);
+    el.style.setProperty('--seal-x', `${(x * 18).toFixed(1)}px`);
+    el.style.setProperty('--seal-y', `${(y * 14).toFixed(1)}px`);
+  }
+  function onTiltEnd() {
+    const el = coverRef.current;
+    if (!el) return;
+    el.style.setProperty('--tilt-x', '0deg');
+    el.style.setProperty('--tilt-y', '0deg');
+    el.style.setProperty('--seal-x', '0px');
+    el.style.setProperty('--seal-y', '0px');
+  }
 
   return (
     <section className="hero" aria-label="SealedBureau">
-      <div className="hero-cover">
+      <div className="hero-cover" ref={coverRef} onPointerMove={onTilt} onPointerLeave={onTiltEnd} onPointerUp={onTiltEnd}>
         <div className="hero-light" aria-hidden="true" />
         <div className="hero-top">
           <span className="hero-file">Sealed credit file</span>

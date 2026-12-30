@@ -149,14 +149,14 @@ export function VaultWalk({ onEnter }: { onEnter: (role: WalkRole) => void }) {
             <div className="vault-glow" style={{ opacity: 0.25 + doorOpen * 0.75 }} />
             <div
               className="vault-door vault-door-left"
-              style={{ transform: `rotateY(${-doorOpen * 72}deg)` }}
+              style={{ transform: `rotateY(${-doorOpen * 78}deg)` }}
             >
               <span className="vault-door-panel" />
               <span className="vault-door-panel" />
             </div>
             <div
               className="vault-door vault-door-right"
-              style={{ transform: `rotateY(${doorOpen * 72}deg)` }}
+              style={{ transform: `rotateY(${doorOpen * 78}deg)` }}
             >
               <span className="vault-door-panel" />
               <span className="vault-door-panel" />
