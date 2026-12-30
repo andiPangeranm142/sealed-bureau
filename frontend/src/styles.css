@@ -397,3 +397,25 @@ button:disabled{cursor:not-allowed}
 .install-hint-icon{border-radius:8px;flex:none}
 .install-hint-close{flex:none;background:none;border:none;color:var(--zama);font-size:1.35rem;line-height:1;padding:6px 8px;cursor:pointer}
 @media(max-width:640px){.install-hint{margin:12px 12px 0}}
+
+/* Craft pass: focus visibility on ink and yellow, press feel, hover only
+   where a real pointer exists, readable placeholders, balanced headings. */
+:focus-visible{outline:3px solid var(--seal);outline-offset:2px;box-shadow:0 0 0 6px rgba(255,210,9,.6)}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+.text-input::placeholder{color:#6f695a}
+.btn:active:not(:disabled){transform:translate(2px,2px) scale(.98)}
+.menu-item:active{transform:scale(.98)}
+@media(hover:none){
+  .btn-primary:hover:not(:disabled),.btn-seal:hover:not(:disabled){background:var(--zama)}
+  .btn-secondary:hover:not(:disabled){background:var(--surface)}
+  .btn-paper:hover{background:transparent}
+  .menu-item:hover{background:rgba(244,239,230,.06)}
+  .menu-item-active:hover{background:rgba(255,210,9,.18)}
+  .role-tab:hover{color:#d8d8d8}
+  .role-tab-active:hover{color:#000}
+  .masthead-brand:hover .masthead-seal{transform:rotate(-6deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-delay:0s!important}
+}

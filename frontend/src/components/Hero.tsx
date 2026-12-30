@@ -83,6 +83,7 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
               value={request}
               onChange={(e) => setRequest(Number(e.target.value))}
               aria-label="New credit request amount"
+              aria-valuetext={`${request.toLocaleString('en-US')} cUSDT, ${approved ? 'approved' : 'declined'}`}
             />
           </label>
           <button
