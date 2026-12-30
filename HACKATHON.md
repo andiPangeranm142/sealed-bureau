@@ -112,10 +112,10 @@ Without encryption, this bureau either leaks commercially sensitive data or does
 ### What is not proven yet
 
 - No real lender, attestor, or borrower uses this yet. All demo data is synthetic and labelled as such.
-- False attestation and lender under reporting now carry slashable bond cost, and settlement bound exposure removes voluntary reporting from disbursement. Fraud judgment still rests with the arbiter of record, and loans settled entirely outside the bureau can be disputed but not prevented.
+- False attestation and lender under reporting now carry slashable bond cost, and settlement bound exposure removes voluntary reporting from disbursement. Fraud judgment in the deployed demo rests with the arbiter of record. A two of three ArbiterCouncil with timelock and appeal is built and tested for the next deployment, see ARBITER.md. Loans settled entirely outside the bureau can be disputed but not prevented.
 - Addresses, timing, relationships, and check frequency stay public. A patient lender can still learn coarse headroom slowly, within the anti probing limits.
 - Decryption from a physical phone browser has not been confirmed by hand yet.
-- The recorded demo bureau settles in a local mock for stable receipts, and settlement in the official Zama ERC-7984 cUSDCMock is proven through a parallel bureau. A production token, arbiter decentralisation, a real lender pilot, probing monitoring, and an independent audit are named mainnet gaps, stated in the app itself.
+- The recorded demo bureau settles in a local mock for stable receipts, and settlement in the official Zama ERC-7984 cUSDCMock is proven through a parallel bureau. A production token, independent council signers, a real lender pilot, probing monitoring, and an independent audit beyond the self audit in SECURITY-AUDIT.md are named mainnet gaps, stated in the app itself.
 
 ## Personas
 

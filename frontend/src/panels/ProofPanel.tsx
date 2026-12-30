@@ -304,7 +304,8 @@ export function ProofPanel() {
             bytes): 0xbD875FBC6048461f703691793049Da082CeF9e78. Settlement bureau:
             0x34b527b6070eaf5b2f153e216b0e9188cc2c90da (rows 7-9). Governance bureau:
             0x68c09f92cc54627ad1209ab54d28035fda292032 (rows 10-12). The arbiter of record
-            resolves disputes; the contract enforces the bond cost. The demo bureau keeps
+            resolves disputes in this deployment; a two of three council with timelock and
+            appeal is built and tested for the next one, and the contract enforces the bond cost. The demo bureau keeps
             its local mock.</>
           )}
         </p>
@@ -325,8 +326,8 @@ export function ProofPanel() {
         </div>
         <p className="proof-note">
           Before real funds: production ERC-7984 token, attestor admission governance,
-          probing monitoring, no Sepolia key-verification dependency, independent security
-          review.
+          probing monitoring, no Sepolia key-verification dependency, independent council
+          signers, independent security audit beyond the self audit in the repo.
         </p>
       </section>
     </div>

@@ -569,6 +569,15 @@ contract SealedBureau is ZamaMultiChainConfig {
         emit AuditorGranted(msg.sender, auditor);
     }
 
+    /// @notice Revoke an auditor. The derived view handles already shared
+    /// stay decryptable, which FHE ACL cannot undo, but no fresh view is
+    /// produced for a revoked auditor and the borrower refresh loop
+    /// skips them.
+    function revokeAuditor(address auditor) external {
+        _requireBorrower(msg.sender);
+        _auditors[msg.sender][auditor] = false;
+    }
+
     function isAuditor(address borrower, address auditor) external view returns (bool) {
         return _auditors[borrower][auditor];
     }
@@ -583,7 +592,9 @@ contract SealedBureau is ZamaMultiChainConfig {
         if (msg.sender == borrower) {
             address[] storage auditors = _auditorList[borrower];
             for (uint256 i = 0; i < auditors.length; i++) {
-                _refreshAuditor(borrower, auditors[i], state);
+                if (_auditors[borrower][auditors[i]]) {
+                    _refreshAuditor(borrower, auditors[i], state);
+                }
             }
         } else if (_auditors[borrower][msg.sender]) {
             _refreshAuditor(borrower, msg.sender, state);
@@ -652,6 +663,7 @@ contract SealedBureau is ZamaMultiChainConfig {
         record.challenger = msg.sender;
         _openDisputes[record.attestor] += 1;
         emit AttestationChallenged(attestationId, msg.sender);
+        if (msg.value > CHALLENGE_BOND) _pay(msg.sender, msg.value - CHALLENGE_BOND);
     }
 
     /// @notice Resolve a challenged attestation. The owner acts as arbiter
@@ -693,6 +705,7 @@ contract SealedBureau is ZamaMultiChainConfig {
         );
         _openDisputes[lender] += 1;
         emit LenderReportDisputed(disputeId, lender, borrower);
+        if (msg.value > CHALLENGE_BOND) _pay(msg.sender, msg.value - CHALLENGE_BOND);
     }
 
     function resolveLenderDispute(uint256 disputeId, bool fraudProven) external onlyOwner {
@@ -813,6 +826,10 @@ contract SealedBureau is ZamaMultiChainConfig {
             r := calldataload(signature.offset)
             s := calldataload(add(signature.offset, 32))
             v := byte(0, calldataload(add(signature.offset, 64)))
+        }
+        // Reject malleable signatures: s must sit in the lower half order.
+        if (uint256(s) > 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0) {
+            return address(0);
         }
         if (v < 27) v += 27;
         if (v != 27 && v != 28) return address(0);
