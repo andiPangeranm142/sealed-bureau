@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Seal } from './Seal';
 
 /**
@@ -7,6 +7,54 @@ import { Seal } from './Seal';
  * total debt of 55,000 across lenders who cannot see each other, a further
  * 10,000 request declined, then approved after a 20,000 repayment.
  */
+
+function useCountUp(target: number, duration = 1400) {
+  const [value, setValue] = useState(0);
+  const ref = useRef<HTMLSpanElement | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValue(target);
+      return;
+    }
+    let raf = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0].isIntersecting) return;
+        io.disconnect();
+        const start = performance.now();
+        const tick = (now: number) => {
+          const p = Math.min(1, (now - start) / duration);
+          setValue(Math.round(target * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [target, duration]);
+  return { ref, value };
+}
+
+function Stat({ target, suffix, label }: { target: number; suffix?: string; label: string }) {
+  const { ref, value } = useCountUp(target);
+  return (
+    <div className="hero-stat">
+      <span className="hero-stat-num" ref={ref}>
+        {value.toLocaleString('en-US')}
+        {suffix}
+      </span>
+      <span className="hero-stat-label">{label}</span>
+    </div>
+  );
+}
+
 export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () => void }) {
   const [request, setRequest] = useState(10000);
   const [repaid, setRepaid] = useState(false);
@@ -17,36 +65,44 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
   return (
     <section className="hero" aria-label="SealedBureau">
       <div className="hero-cover">
+        <div className="hero-light" aria-hidden="true" />
         <div className="hero-top">
-          <span className="hero-file">Credit file · chain 97</span>
-          <span className="hero-file hero-file-right">Zama FHE · BSC testnet</span>
+          <span className="hero-file">Sealed credit file</span>
+          <span className="hero-file hero-file-right">Chain 97 · Zama FHE</span>
         </div>
         <h1 className="hero-title">
-          Credit checks
-          <br />
-          without seeing
-          <br />
-          <span className="hero-title-sealed">the credit.</span>
+          <span className="hero-line hero-line-1">Credit checks</span>
+          <span className="hero-line hero-line-2">without seeing</span>
+          <span className="hero-line hero-line-3 hero-title-sealed">the credit.</span>
         </h1>
         <p className="hero-lede">
           One shared limit, checked on ciphertext. Lenders get a verdict and a band,
           never another lender&apos;s book.
         </p>
+        <div className="hero-stats" aria-label="Proven on chain">
+          <Stat target={12} suffix="/12" label="receipts re-read live" />
+          <Stat target={60000} label="sealed limit, cUSDT" />
+          <Stat target={19} label="events, zero amounts" />
+        </div>
         <div className="hero-actions">
-          <button type="button" className="btn btn-seal" onClick={onLender}>
+          <button type="button" className="btn btn-seal hero-cta" onClick={onLender}>
             Run a credit check
           </button>
-          <button type="button" className="btn btn-paper" onClick={onProof}>
-            Verify 12 receipts live
+          <button type="button" className="hero-proof-link" onClick={onProof}>
+            Verify the 12 receipts <span aria-hidden="true">→</span>
           </button>
         </div>
-        <Seal size={150} className="hero-seal" />
+        <span className="hero-seal-wrap" aria-hidden="true">
+          <span className="hero-seal-ring" />
+          <span className="hero-seal-ring hero-seal-ring-2" />
+          <Seal size={150} className="hero-seal" />
+        </span>
       </div>
 
       <div className="verdict-machine">
         <div className="vm-head">
           <h2>The proven scenario</h2>
-          <p className="vm-proof-label">Published proof figures; on chain, ciphertext.</p>
+          <p className="vm-proof-label">Drag the request. On chain, these figures are ciphertext.</p>
         </div>
         <div className="vm-envelopes" aria-hidden="true">
           <div className="envelope">
@@ -95,8 +151,11 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
             {repaid ? '20,000 repaid ✓' : 'Repay 20,000 first'}
           </button>
           <div className="vm-verdict" role="status" aria-live="polite">
-            <span key={String(approved) + String(repaid)} className={approved ? 'vm-stamp vm-approved' : 'vm-stamp vm-declined'}>
-              {approved ? 'Approved' : 'Declined'}
+            <span className="vm-stamp-wrap" key={String(approved) + String(repaid)}>
+              <span className={approved ? 'vm-shock vm-shock-ok' : 'vm-shock vm-shock-no'} aria-hidden="true" />
+              <span className={approved ? 'vm-stamp vm-approved' : 'vm-stamp vm-declined'}>
+                {approved ? 'Approved' : 'Declined'}
+              </span>
             </span>
             <p>
               {approved
@@ -106,7 +165,7 @@ export function Hero({ onProof, onLender }: { onProof: () => void; onLender: () 
           </div>
         </div>
         <p className="vm-note">
-          Headroom used: {Math.round(fill)}%.
+          Headroom used <strong className="vm-fill-num">{Math.round(fill)}%</strong> of the sealed limit.
         </p>
       </div>
     </section>

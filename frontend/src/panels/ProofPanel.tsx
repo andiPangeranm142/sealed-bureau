@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { bureauAbi } from '../abi';
-import { BUREAU_ADDRESS, RPC_URL, TOKEN_ADDRESS, explorerAddressUrl, explorerTxUrl } from '../config';
+import { BUREAU_ADDRESS, RPC_URL, TOKEN_ADDRESS, explorerTxUrl } from '../config';
 import { publicClient } from '../lib/chain';
 
 type Receipt = {
@@ -184,11 +184,9 @@ export function ProofPanel() {
   return (
     <div className="panel proof-panel">
       <p className="role-line">
-        <strong>Judge proof room.</strong> Read live from chain 97. No wallet needed.
-      </p>
-      <p className="role-line">
-        Outside operator test by maskur ramadhan, 25 December 2026: Decision #3, Approved, Band C (3), not disbursed. 
-        <a href="https://maskurramadhan.github.io/sealedbureau-evidence-maskur-ramadhan/" target="_blank" rel="noreferrer">Read the evidence</a>
+        <strong>Judge proof room.</strong> Read live from chain 97, no wallet needed. Outside
+        operator test by maskur ramadhan, 25 December 2026: Decision #3, Approved, Band C (3),
+        not disbursed. <a href="https://maskurramadhan.github.io/sealedbureau-evidence-maskur-ramadhan/" target="_blank" rel="noreferrer">Read the evidence</a>
       </p>
 
       <section className="ledger-section" aria-label="Live proof verification">
@@ -204,9 +202,6 @@ export function ProofPanel() {
           <button type="button" className="btn btn-primary" onClick={verify} disabled={state.status === 'running'}>
             {state.status === 'running' ? 'Reading chain 97...' : 'Verify again from RPC'}
           </button>
-          <a className="btn btn-ghost proof-link" href={explorerAddressUrl(BUREAU_ADDRESS)} target="_blank" rel="noreferrer">
-            Open bureau on explorer
-          </a>
         </div>
 
         {state.status === 'running' && (
@@ -221,7 +216,8 @@ export function ProofPanel() {
         {state.status === 'done' && (
           <>
             <div className="proof-summary" role="status">
-              <strong>{passed} of {state.rows.length} receipts matched.</strong>
+              <span className="proof-badge"><span className="proof-live-dot" aria-hidden="true" />{passed}/{state.rows.length}</span>
+              <strong>receipts matched, read live.</strong>
               <span>Block {state.blockNumber}</span>
               <span>{state.decisionCount} decisions recorded</span>
               <span>Bureau code {state.bureauCodeBytes.toLocaleString()} bytes</span>
@@ -274,7 +270,7 @@ export function ProofPanel() {
         </div>
         <p className="proof-note">
           One credit check: about 2.71 million HCU (anti-probing bucket division: 715,000
-          HCU). No event carries an amount, band or verdict. Addresses, timing, bond
+          HCU). Addresses, timing, bond
           amounts, dispute outcomes and check frequency stay public.
         </p>
       </section>
@@ -326,9 +322,6 @@ export function ProofPanel() {
           <button type="button" className="btn btn-secondary" onClick={copySnippet}>
             {copied ? 'Copied' : 'Copy lender starter'}
           </button>
-          <a className="btn btn-ghost proof-link" href="https://github.com/andiPangeranm142/sealed-bureau" target="_blank" rel="noreferrer">
-            Read the code
-          </a>
         </div>
         <p className="proof-note">
           Before real funds: production ERC-7984 token, attestor admission governance,

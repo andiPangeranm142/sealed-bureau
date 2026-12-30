@@ -14,7 +14,7 @@ const STOPS: Array<{
     id: 'entrance',
     door: 'The Sealed Archive',
     title: 'Walk into the bureau.',
-    line: 'Cashflow, limit, exposure and total debt stay ciphertext.',
+    line: 'Five rooms. Every figure inside stays ciphertext.',
   },
   {
     id: 'proof',
@@ -129,7 +129,7 @@ export function VaultWalk({ onEnter }: { onEnter: (role: WalkRole) => void }) {
       ref={sectionRef}
       className="vault-walk"
       aria-label="Walk through the sealed archive"
-      style={{ height: `${STOPS.length * 115}vh` }}
+      style={{ height: `${STOPS.length * 72}vh` }}
     >
       <div className="vault-stage">
         <div className="vault-room" style={{ transform: `scale(${walkScale})` }} aria-hidden="true">
@@ -180,6 +180,10 @@ export function VaultWalk({ onEnter }: { onEnter: (role: WalkRole) => void }) {
           )}
         </div>
 
+        <div className="vault-progressbar" aria-hidden="true">
+          <span style={{ transform: `scaleX(${progress})` }} />
+        </div>
+        <p className="vault-room-count" aria-hidden="true">Room {active + 1} of {STOPS.length}</p>
         <ol className="vault-progress" aria-label="Archive stops">
           {STOPS.map((s, i) => (
             <li key={s.id} className={i === active ? 'vault-dot vault-dot-active' : 'vault-dot'}>

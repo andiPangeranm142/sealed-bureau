@@ -252,19 +252,6 @@ export default function App() {
             <button type="button" className="menu-close" aria-label="Close menu" ref={menuCloseRef} onClick={() => setMenuOpen(false)}>×</button>
             <h2>SealedBureau</h2>
             <ul className="menu-list">
-              {TABS.map((entry) => (
-                <li key={entry.id}>
-                  <button
-                    type="button"
-                    className={tab === entry.id ? 'menu-item menu-item-active' : 'menu-item'}
-                    onClick={() => enterRole(entry.id)}
-                  >
-                    <strong>{entry.label === 'Proof' ? 'Proof Room' : entry.label}</strong>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <ul className="menu-list">
               <li><a className="menu-item" href="https://www.youtube.com/watch?v=8gRrlDSPBiI" target="_blank" rel="noreferrer" style={{display:'block',textDecoration:'none'}}><strong>Demo video</strong></a></li>
               <li><a className="menu-item" href="https://github.com/andiPangeranm142/sealed-bureau" target="_blank" rel="noreferrer" style={{display:'block',textDecoration:'none'}}><strong>Documentation and code</strong></a></li>
             </ul>
@@ -324,7 +311,7 @@ Contracts are not configured yet.
         </Suspense>
       </main>
 
-      <section className="registry" aria-label="Public registry">
+      <section className="registry" id="registry" aria-label="Public registry">
         <h2>Public registry</h2>
         <dl className="registry-list">
           <div>
@@ -360,16 +347,10 @@ Contracts are not configured yet.
             <dd>BNB Chain testnet, chain 97 · test funds only</dd>
           </div>
         </dl>
+        <p className="registry-foot">Decryption permits are wallet-signed; transport keys stay in this page.</p>
       </section>
 
 
-      <footer className="footer">
-        <Seal size={30} />
-        <p>
-          BNB Chain testnet · Zama FHE. Decryption permits are wallet-signed; transport
-          keys stay in this page.
-        </p>
-      </footer>
     </div>
   );
 }

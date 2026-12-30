@@ -291,63 +291,13 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
           <> Reporting and credit requests will revert until the bureau registers this address.</>
         )}
       </p>
+      <ol className="flow-strip" aria-label="Credit check flow">
+        <li>Connect</li><li>Ask sealed</li><li>Verdict and band</li><li>Disburse</li>
+      </ol>
       <BlockedNote reason={blocked} />
 
-      <section className="ledger-section" aria-label="Report exposure or repayment">
-<SectionTitle index="01" title="Report to the bureau" />
-        <div className="segmented" role="group" aria-label="Report kind">
-          <button
-            type="button"
-            className={reportKind === 'exposure' ? 'segment segment-active' : 'segment'}
-            aria-pressed={reportKind === 'exposure'}
-            onClick={() => setReportKind('exposure')}
-          >
-            New exposure
-          </button>
-          <button
-            type="button"
-            className={reportKind === 'repayment' ? 'segment segment-active' : 'segment'}
-            aria-pressed={reportKind === 'repayment'}
-            onClick={() => setReportKind('repayment')}
-          >
-            Repayment received
-          </button>
-        </div>
-        <LedgerField label="Borrower address">
-          <AddressInput
-            value={reportBorrower}
-            onChange={setReportBorrower}
-            placeholder="0x…"
-            disabled={reportOp.running}
-            label="Borrower address"
-          />
-        </LedgerField>
-        <LedgerField
-          label={reportKind === 'exposure' ? 'Exposure amount' : 'Repayment amount'}
-          error={reportError}
-        >
-          <AmountInput
-            value={reportAmount}
-            onChange={setReportAmount}
-            disabled={reportOp.running}
-            label="Report amount in USDT"
-          />
-        </LedgerField>
-        <div className="action-row">
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={Boolean(blocked) || reportOp.running}
-            onClick={runReport}
-          >
-            {reportOp.running ? 'Sealing…' : reportKind === 'exposure' ? 'Seal and report exposure' : 'Seal and report repayment'}
-          </button>
-        </div>
-        <OperationPanel operation={reportOp} />
-      </section>
-
       <section className="ledger-section" aria-label="Request a credit decision">
-<SectionTitle index="02" title="Request a credit decision" />
+<SectionTitle index="01" title="Request a credit decision" />
         <LedgerField label="Borrower address">
           <AddressInput
             value={creditBorrower}
@@ -404,6 +354,59 @@ export function LenderPanel({ ctx }: { ctx: BureauContext }) {
             </div>
           </div>
         )}
+      </section>
+
+      <section className="ledger-section" aria-label="Report exposure or repayment">
+<SectionTitle index="02" title="Report to the bureau" />
+        <div className="segmented" role="group" aria-label="Report kind">
+          <button
+            type="button"
+            className={reportKind === 'exposure' ? 'segment segment-active' : 'segment'}
+            aria-pressed={reportKind === 'exposure'}
+            onClick={() => setReportKind('exposure')}
+          >
+            New exposure
+          </button>
+          <button
+            type="button"
+            className={reportKind === 'repayment' ? 'segment segment-active' : 'segment'}
+            aria-pressed={reportKind === 'repayment'}
+            onClick={() => setReportKind('repayment')}
+          >
+            Repayment received
+          </button>
+        </div>
+        <LedgerField label="Borrower address">
+          <AddressInput
+            value={reportBorrower}
+            onChange={setReportBorrower}
+            placeholder="0x…"
+            disabled={reportOp.running}
+            label="Borrower address"
+          />
+        </LedgerField>
+        <LedgerField
+          label={reportKind === 'exposure' ? 'Exposure amount' : 'Repayment amount'}
+          error={reportError}
+        >
+          <AmountInput
+            value={reportAmount}
+            onChange={setReportAmount}
+            disabled={reportOp.running}
+            label="Report amount in USDT"
+          />
+        </LedgerField>
+        <div className="action-row">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={Boolean(blocked) || reportOp.running}
+            onClick={runReport}
+          >
+            {reportOp.running ? 'Sealing…' : reportKind === 'exposure' ? 'Seal and report exposure' : 'Seal and report repayment'}
+          </button>
+        </div>
+        <OperationPanel operation={reportOp} />
       </section>
 
       <section className="ledger-section" aria-label="Disburse an approved decision">
