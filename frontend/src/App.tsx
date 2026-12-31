@@ -274,7 +274,7 @@ export default function App() {
             <span className="archive-entry-cta">Walk in <span aria-hidden="true">→</span></span>
           </button>
           <footer className="home-foot">
-            <a href="https://www.youtube.com/watch?v=8gRrlDSPBiI" target="_blank" rel="noreferrer">Demo video</a>
+            <a href="https://www.youtube.com/watch?v=jPq87B_kjRE" target="_blank" rel="noreferrer">Demo video</a>
             <a href="https://github.com/andiPangeranm142/sealed-bureau" target="_blank" rel="noreferrer">Documentation and code</a>
           </footer>
         </main>
